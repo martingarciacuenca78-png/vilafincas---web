@@ -41,8 +41,7 @@ export default function VenderPage() {
 
       {/* HERO */}
       <header className="hero" id="top">
-        <HeroPhoto />
-        <div className="hero-shade" aria-hidden="true" />
+        <div className="hero-glow" aria-hidden="true" />
         <div className="hero-copy">
           <p className="kicker">Inmobiliaria en Viladecans · Área de Barcelona</p>
           <h1>Tu casa merece<br /><em>venderse bien.</em></h1>
@@ -51,6 +50,12 @@ export default function VenderPage() {
             <a href="#valoracion" className="btn">Saber cuánto vale mi casa</a>
             <a href="#metodo" className="btn ghost">Ver el método</a>
           </div>
+        </div>
+        <div className="hero-visual">
+          <Tilt className="hero-tilt">
+            <HeroPhoto />
+            <span className="glare" aria-hidden="true" />
+          </Tilt>
         </div>
         <a href="#valoracion" className="scrollcue" aria-label="Bajar al formulario"><span /></a>
       </header>

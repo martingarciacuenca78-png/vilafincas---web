@@ -1,6 +1,6 @@
 /* VOICE: inmobiliaria de alto nivel, cálida y segura.
    IDEA: atardecer mediterráneo sobre una villa: del cielo malva al blanco cal.
-   PICTURE: villa real al atardecer en el hero con profundidad, fotos a sangre, tarjetas con relieve.
+   PICTURE: vivienda real de la zona, enmarcada en el hero con relieve, fotos a sangre, tarjetas con relieve.
    COLOUR and TYPE: tinta nocturna, marfil, terracota de atardecer; Plus Jakarta Sans + Inter.
    LAYOUT: hero a pantalla completa, bandas alternas oscuras y claras, formulario de cristal. */
 :root{
@@ -44,13 +44,15 @@ img{display:block}
 .pill:hover{background:#ffffff18}
 
 /* HERO */
-.hero{position:relative;min-height:100svh;display:grid;align-items:center;color:var(--ivory);overflow:hidden;isolation:isolate;background:var(--ink)}
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,64px);align-items:center;padding:0 max(5vw,20px);color:var(--ivory);overflow:hidden;isolation:isolate;background:var(--ink)}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:30%;z-index:-1;background:linear-gradient(#0d0b1400,#0d0b14)}
-.herophoto{position:absolute;inset:0;z-index:-2;overflow:hidden}
-.herophoto-in{position:absolute;inset:-4%;transform:scale(1.08);will-change:transform;animation:kenburns 24s ease-in-out infinite alternate}
-.herophoto-in img{object-fit:cover;object-position:60% 50%}
-.hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#0d0b14f0 0%,#0d0b14b8 35%,#0d0b1430 65%,#0d0b1400 100%)}
-.hero-copy{padding:120px max(5vw,20px) 120px;max-width:760px}
+.hero-glow{position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 70% at 78% 60%,#e2733d40 0%,#7a3b6e33 35%,#0d0b1400 70%),radial-gradient(50% 50% at 10% 10%,#2a1d4588,#0d0b1400)}
+.hero-visual{perspective:1400px;padding:110px 0 80px;animation:rise 1.2s .3s cubic-bezier(.2,.7,.2,1) both}
+.hero-tilt{border-radius:28px;overflow:hidden;box-shadow:0 50px 100px -20px #000c,0 0 0 1px #ffffff1a}
+.herophoto{position:relative;aspect-ratio:4/5;max-height:72vh;width:100%;overflow:hidden}
+.herophoto-in{position:absolute;inset:-5%;transform:scale(1.1);will-change:transform}
+.herophoto-in img{object-fit:cover}
+.hero-copy{padding:120px 0;max-width:720px}
 .hero .lead{font-size:clamp(17px,1.5vw,20px);color:#eadfe9;max-width:46ch}
 .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
 .hero-copy>*{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
@@ -156,13 +158,14 @@ details p{margin:12px 0 0;color:var(--muted);font-size:17px}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 @keyframes slide{to{transform:translateX(-50%)}}
 @keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
-@keyframes kenburns{from{filter:saturate(1)}to{filter:saturate(1.15) brightness(1.05)}}
 
 @media(max-width:900px){
   .navlinks a:not(.pill){display:none}
   .hero{align-items:end}
-  .hero-shade{background:linear-gradient(#0d0b1440 0%,#0d0b1499 45%,#0d0b14f2 80%)}
-  .hero-copy{padding:45vh max(5vw,20px) 90px}
+  .hero{grid-template-columns:minmax(0,1fr);gap:0}
+  .hero-visual{order:-1;padding:96px 0 0}
+  .herophoto{aspect-ratio:4/3;max-height:42vh}
+  .hero-copy{padding:32px 0 100px}
   .val-grid,.zonas-grid,.fases{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.brand{font-size:18px}.pill{padding:8px 14px;font-size:14px}}
