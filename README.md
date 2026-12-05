@@ -17,8 +17,13 @@ Stack: Next.js (App Router) + Supabase + Vercel.
 
 Sin las variables de Supabase el formulario responde "El formulario aún no está conectado." y no guarda nada.
 
+## Aviso por email
+Cada contacto nuevo envía un email a `LEAD_NOTIFY_EMAIL` vía Resend (`RESEND_API_KEY`). Sin dominio verificado en Resend solo puede enviarse al email de la cuenta de Resend; al verificar el dominio, define `LEAD_FROM_EMAIL`.
+
+Recuerda: al cambiar variables de entorno en Vercel hay que volver a desplegar.
+
 ## Pendiente
-- Aviso a la agencia y confirmación al propietario por email y WhatsApp.
+- Confirmación al propietario por email y WhatsApp.
 - Meta Pixel + Conversions API (evento `Lead`).
 - Panel interno para ver y gestionar los contactos.
 - Vídeo real, opiniones reales de clientes y textos legales (privacidad, cookies).
