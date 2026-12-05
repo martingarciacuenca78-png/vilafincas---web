@@ -2,6 +2,7 @@
 const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80`;
 
 export const PHOTOS = {
+  hero: { src: u("1757356657991-c3fd6e2e812e"), alt: "Villa moderna con piscina iluminada al atardecer" },
   salon: { src: u("1583847268964-b28dc8f51f92"), alt: "Salón luminoso con grandes ventanales" },
   villa: { src: u("1512917774080-9991f1c4c750"), alt: "Vivienda moderna con piscina" },
   barcelona: { src: u("1583422409516-2895a77efded"), alt: "Vista aérea del Eixample de Barcelona" },

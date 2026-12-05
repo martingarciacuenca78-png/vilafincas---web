@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Hero3D from "@/components/Hero3D";
+import HeroPhoto from "@/components/HeroPhoto";
 import LeadForm from "@/components/LeadForm";
 import Reveal from "@/components/Reveal";
 import Tilt from "@/components/Tilt";
@@ -39,10 +39,10 @@ export default function VenderPage() {
         </div>
       </nav>
 
-      {/* HERO 3D */}
+      {/* HERO */}
       <header className="hero" id="top">
-        <div className="sky" aria-hidden="true"><div className="sun" /></div>
-        <Hero3D />
+        <HeroPhoto />
+        <div className="hero-shade" aria-hidden="true" />
         <div className="hero-copy">
           <p className="kicker">Inmobiliaria en Viladecans · Área de Barcelona</p>
           <h1>Tu casa merece<br /><em>venderse bien.</em></h1>
