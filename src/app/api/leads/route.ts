@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { scoreLead, validateLead, type Lead } from "@/lib/lead";
+import { notifyNewLead } from "@/lib/notify";
 
 export async function POST(request: Request) {
   let body: Partial<Lead>;
@@ -26,9 +27,10 @@ export async function POST(request: Request) {
   }
 
   const supabase = createClient(url, key, { auth: { persistSession: false } });
+  const puntuacion = scoreLead(lead);
   const { error: dbError } = await supabase.from("leads").insert({
     ...lead,
-    puntuacion: scoreLead(lead),
+    puntuacion,
     origen: "landing-vender",
     user_agent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
   });
@@ -37,6 +39,12 @@ export async function POST(request: Request) {
     // El código (p. ej. 42501, PGRST205) ayuda a diagnosticar sin exponer datos.
     return Response.json({ error: "No hemos podido guardar tus datos. Inténtalo de nuevo.", codigo: dbError.code ?? null }, { status: 500 });
   }
-  // Próximos pasos: aviso a la agencia, confirmación por email/WhatsApp y evento Lead en Meta Conversions API.
+  // El lead ya está guardado: si el aviso falla, no se lo hacemos repetir al propietario.
+  try {
+    await notifyNewLead(lead, puntuacion);
+  } catch (e) {
+    console.error("[leads] aviso por email falló", e);
+  }
+  // Pendiente: confirmación al propietario y evento Lead en Meta Conversions API.
   return Response.json({ ok: true });
 }
