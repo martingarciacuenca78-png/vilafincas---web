@@ -33,8 +33,9 @@ export async function POST(request: Request) {
     user_agent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
   });
   if (dbError) {
-    console.error("[leads] error al guardar", dbError.message);
-    return Response.json({ error: "No hemos podido guardar tus datos. Inténtalo de nuevo." }, { status: 500 });
+    console.error("[leads] error al guardar", dbError.code, dbError.message);
+    // El código (p. ej. 42501, PGRST205) ayuda a diagnosticar sin exponer datos.
+    return Response.json({ error: "No hemos podido guardar tus datos. Inténtalo de nuevo.", codigo: dbError.code ?? null }, { status: 500 });
   }
   // Próximos pasos: aviso a la agencia, confirmación por email/WhatsApp y evento Lead en Meta Conversions API.
   return Response.json({ ok: true });
