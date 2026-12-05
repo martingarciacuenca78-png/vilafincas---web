@@ -11,7 +11,7 @@ Stack: Next.js (App Router) + Supabase + Vercel.
 
 ## Puesta en marcha
 1. `npm install`
-2. Copia `.env.example` a `.env.local` y rellena `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`.
+2. Copia `.env.example` a `.env.local` y rellena `SUPABASE_URL` y `SUPABASE_SECRET_KEY` (la clave `sb_secret_…`).
 3. Ejecuta `supabase/migrations/0001_leads.sql` en el SQL Editor de Supabase.
 4. `npm run dev` y abre http://localhost:3000/vender
 

@@ -18,7 +18,8 @@ export async function POST(request: Request) {
   if (error) return Response.json({ error }, { status: 400 });
 
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Clave secreta nueva (sb_secret_…) o, como alternativa, la service_role heredada.
+  const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
     console.warn("[leads] Supabase no configurado; lead no guardado");
     return Response.json({ error: "El formulario aún no está conectado." }, { status: 503 });
