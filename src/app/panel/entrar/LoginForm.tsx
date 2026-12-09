@@ -1,0 +1,20 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { login } from "../actions";
+
+export default function LoginForm() {
+  const [result, action, pending] = useActionState(login, null);
+  const ok = result === "ok";
+  // Navegación completa: evita que el router muestre la versión anterior (sin sesión) del panel.
+  useEffect(() => { if (ok) window.location.assign("/panel"); }, [ok]);
+  const error = ok ? null : result;
+  return (
+    <form action={action}>
+      <label htmlFor="password">Contraseña</label>
+      <input id="password" name="password" type="password" autoComplete="current-password" required autoFocus />
+      {error && <p className="panel-error" role="alert">{error}</p>}
+      <button className="btn" disabled={pending || ok}>{pending || ok ? "Entrando…" : "Entrar"}</button>
+    </form>
+  );
+}
