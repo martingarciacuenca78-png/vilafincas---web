@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { trackLead } from "./MetaPixel";
 import { ANUNCIADA, MUNICIPIOS, PLAZOS, TIPOS, validateLead, type Lead } from "@/lib/lead";
 
 type Choice = { key: "tipo" | "plazo" | "anunciada"; q: string; options: readonly string[] };
@@ -45,6 +46,7 @@ export default function LeadForm() {
       const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(clean) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "No hemos podido enviar tus datos.");
+      trackLead();
       setDone(true);
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : "No hemos podido enviar tus datos.");
