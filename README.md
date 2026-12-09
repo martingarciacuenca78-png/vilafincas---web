@@ -7,6 +7,7 @@ Stack: Next.js (App Router) + Supabase + Vercel.
 ## Rutas
 - `/` — portada provisional.
 - `/vender` — landing de captación: vídeo, método en 3 fases y formulario de valoración en 5 pasos.
+- `/panel` — panel privado (con contraseña) para ver los contactos, cambiar su estado y apuntar notas.
 - `POST /api/leads` — valida el formulario y guarda el contacto en la tabla `leads` de Supabase, con una puntuación de interés.
 
 ## Puesta en marcha
@@ -17,6 +18,9 @@ Stack: Next.js (App Router) + Supabase + Vercel.
 
 Sin las variables de Supabase el formulario responde "El formulario aún no está conectado." y no guarda nada.
 
+## Panel de contactos
+Define `ADMIN_PASSWORD` (una contraseña larga) en Vercel y vuelve a desplegar. Entra en `/panel`. Cambiar la contraseña cierra todas las sesiones abiertas. El panel usa las mismas variables de Supabase y las columnas `estado` y `notas` que ya existen en `leads`.
+
 ## Aviso por email
 Cada contacto nuevo envía un email a `LEAD_NOTIFY_EMAIL` vía Resend (`RESEND_API_KEY`). Sin dominio verificado en Resend solo puede enviarse al email de la cuenta de Resend; al verificar el dominio, define `LEAD_FROM_EMAIL`.
 
@@ -25,5 +29,4 @@ Recuerda: al cambiar variables de entorno en Vercel hay que volver a desplegar.
 ## Pendiente
 - Confirmación al propietario por email y WhatsApp.
 - Meta Pixel + Conversions API (evento `Lead`).
-- Panel interno para ver y gestionar los contactos.
 - Vídeo real, opiniones reales de clientes y textos legales (privacidad, cookies).
