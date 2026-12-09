@@ -7,6 +7,7 @@ export default function LoginForm() {
   const [result, action, pending] = useActionState(login, null);
   const ok = result === "ok";
   // Navegación completa: evita que el router muestre la versión anterior (sin sesión) del panel.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa a propósito
   useEffect(() => { if (ok) window.location.assign("/panel"); }, [ok]);
   const error = ok ? null : result;
   return (
