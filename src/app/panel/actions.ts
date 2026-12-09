@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { ESTADOS_MSG } from "@/lib/mensaje";
 import { ESTADOS, SESSION_COOKIE, checkPassword, isLoggedIn, newSessionValue, supabaseAdmin } from "@/lib/admin";
 
 export async function login(_prev: string | null, form: FormData): Promise<string | null> {
@@ -35,5 +36,20 @@ export async function updateLead(_prev: string | null, form: FormData): Promise<
     return "No se ha podido guardar.";
   }
   revalidatePath("/panel");
+  return "Guardado ✓";
+}
+
+export async function updateMensaje(_prev: string | null, form: FormData): Promise<string | null> {
+  if (!(await isLoggedIn())) redirect("/panel/entrar");
+  const id = String(form.get("id") ?? "");
+  const estado = String(form.get("estado") ?? "");
+  const notas = String(form.get("notas") ?? "").slice(0, 5000);
+  if (!id || !(ESTADOS_MSG as readonly string[]).includes(estado)) return "Datos no válidos.";
+  const { error } = await supabaseAdmin().from("mensajes").update({ estado, notas: notas.trim() || null }).eq("id", id);
+  if (error) {
+    console.error("[panel] error al actualizar mensaje", error.code, error.message);
+    return "No se ha podido guardar.";
+  }
+  revalidatePath("/panel/mensajes");
   return "Guardado ✓";
 }
