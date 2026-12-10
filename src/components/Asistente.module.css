@@ -1,0 +1,67 @@
+/* Asistente IA: botón flotante + ventana de chat. Mismos colores que la web (tinta, marfil, terracota). */
+.root{--va-bottom:20px;font:15px/1.5 var(--sans);color:var(--ink)}
+/* Si la página tiene el botón flotante "¿Vendes?", el chat se coloca encima. */
+:global(body:has(.floatsell)) .root{--va-bottom:86px}
+
+.launch{position:fixed;right:20px;bottom:var(--va-bottom);z-index:60;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--acc2),var(--acc));box-shadow:0 18px 40px #e2733d66,0 0 0 1px #ffffff33 inset;transition:transform .25s}
+.launch:hover{transform:translateY(-3px) scale(1.04)}
+.dot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#35d07f;border:2px solid #fff}
+
+.teaser{position:fixed;right:20px;bottom:calc(var(--va-bottom) + 74px);z-index:60;max-width:260px;text-align:left;padding:14px 34px 14px 16px;border-radius:18px 18px 4px 18px;border:1px solid var(--line);background:#fff;color:var(--ink);font:14px/1.45 var(--sans);box-shadow:0 18px 40px #0d0b1433;cursor:pointer;animation:pop .4s ease-out}
+.teaser b{display:block;margin-bottom:2px}
+.teaserX{position:absolute;top:4px;right:10px;font-size:20px;color:var(--muted)}
+
+.panel{position:fixed;right:20px;bottom:20px;z-index:70;width:min(400px,calc(100vw - 24px));height:min(640px,calc(100dvh - 40px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--ivory);box-shadow:0 40px 90px -20px #0d0b14aa,0 0 0 1px #0d0b141a;animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+
+.head{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;background:var(--ink);color:var(--ivory)}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 18px var(--display);background:linear-gradient(140deg,var(--acc2),var(--acc));color:#fff;flex:none}
+.title{display:flex;flex-direction:column;flex:1;line-height:1.3}
+.title b{font:700 16px var(--display)}
+.title span{font-size:12.5px;color:var(--mutedl);display:flex;align-items:center;gap:6px}
+.online{width:8px;height:8px;border-radius:50%;background:#35d07f;display:inline-block}
+.close{width:36px;height:36px;border-radius:50%;border:0;background:#ffffff14;color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.close:hover{background:#ffffff26}
+
+.list{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.legal{margin:0 0 4px;font-size:12px;line-height:1.45;color:var(--muted);background:#0d0b140a;border-radius:12px;padding:8px 12px;max-width:none}
+.legal a,.rgpd a{color:var(--acc)}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.user{align-self:flex-end;background:var(--ink);color:var(--ivory);border-bottom-right-radius:6px}
+.typing{display:inline-flex;gap:4px;padding:4px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.chips button{border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:7px 13px;font:600 13.5px var(--sans);cursor:pointer}
+.chips button:hover{background:#e2733d14}
+
+.card{background:#fff;border:1.5px solid var(--acc2);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #e2733d22}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14px}
+.card dt{color:var(--muted)}
+.card dd{margin:0;font-weight:600}
+.rgpd{font-size:11.5px;line-height:1.45;color:var(--muted);margin:0;max-width:none}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.4;cursor:pointer}
+.check input{margin-top:3px;width:17px;height:17px;accent-color:var(--acc);flex:none}
+.cardBtns{display:flex;gap:8px;flex-wrap:wrap}
+.primary,.ghost{border-radius:999px;padding:10px 16px;font:600 14px var(--sans);cursor:pointer}
+.primary{border:0;background:var(--acc);color:#fff}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.ghost{border:1.5px solid var(--line);background:transparent;color:var(--muted)}
+.error{margin:0;font-size:13.5px;color:#b3261e;background:#b3261e12;border-radius:12px;padding:8px 12px;max-width:none}
+
+.form{display:flex;gap:8px;align-items:flex-end;padding:12px;border-top:1px solid var(--line);background:#fff}
+.form textarea{flex:1;resize:none;max-height:120px;border:1.5px solid var(--line);border-radius:18px;padding:10px 14px;font:15px/1.4 var(--sans);background:var(--ivory);color:var(--ink);field-sizing:content}
+.form textarea:focus{outline:none;border-color:var(--acc2)}
+.form button{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.form button:disabled{opacity:.4;cursor:not-allowed}
+
+@media (max-width:640px){
+  :global(body:has(.floatsell)) .root{--va-bottom:76px}
+  .launch{right:16px;width:56px;height:56px}
+  .teaser{right:16px}
+  .panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}
+}
+@media (prefers-reduced-motion:reduce){.panel,.teaser{animation:none}.typing i{animation:none;opacity:.6}}
