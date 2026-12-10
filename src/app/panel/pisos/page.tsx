@@ -19,7 +19,7 @@ export default async function PanelPisos() {
         <h1>Pisos <small>{pisos.length}</small></h1>
         <Link href="/panel/pisos/nuevo" className="btn">+ Nuevo piso</Link>
       </div>
-      {error && <p className="panel-error">No se han podido cargar los pisos ({error.code}). Si es la primera vez, ejecuta el SQL <b>0003_pisos_mensajes.sql</b> en Supabase.</p>}
+      {error && <p className="panel-error">No se han podido cargar los pisos ({error.code}). Si es la primera vez, ejecuta el SQL <b>0004_pisos_mensajes.sql</b> en Supabase.</p>}
       {!error && pisos.length === 0 && <p className="panel-empty">Aún no hay pisos. Mientras tanto la web muestra pisos de ejemplo. En cuanto publiques el primero, los ejemplos desaparecen.</p>}
       <ul className="pp-list">
         {pisos.map((p) => (

@@ -26,8 +26,21 @@ Cada contacto nuevo envía un email a `LEAD_NOTIFY_EMAIL` vía Resend (`RESEND_A
 
 Recuerda: al cambiar variables de entorno en Vercel hay que volver a desplegar.
 
+## Seguimiento automático por email
+Requiere ejecutar `supabase/migrations/0003_seguimiento.sql` y definir `CRON_SECRET` en Vercel.
+
+- **Al propietario** (solo a quien pidió valoración y aceptó que le contactemos; cada email lleva enlace de baja en `/baja`):
+  - Bienvenida al momento: qué pasa ahora.
+  - Día 2, si sigue en estado *Nuevo*: "¿cuándo te va bien que hablemos?".
+  - Día 7, si sigue en *Nuevo* o *Contactado*: 3 consejos antes de vender.
+  - Se para si pasa a *Valoración*, *Exclusiva* o *Descartado*, o si se da de baja. Los contactos de más de 14 días no reciben nada.
+  - Solo se activa con dominio verificado en Resend (`LEAD_FROM_EMAIL`); sin él Resend no deja escribir a terceros.
+- **A la agencia**: el aviso de cada contacto nuevo marca 🔥 los calientes (puntuación ≥ 80), y cada mañana a las 9:00 (8:00 UTC) llega un resumen con los contactos en *Nuevo* calientes o con más de 24 h sin llamar.
+
+El cron está en `vercel.json` (`/api/cron/seguimiento`, una vez al día, válido en el plan gratuito).
+
 ## Pendiente
-- Confirmación al propietario por email y WhatsApp.
+- Confirmación al propietario por WhatsApp.
 - Meta Pixel + Conversions API (evento `Lead`).
 - Vídeo real, opiniones reales de clientes y textos legales (privacidad, cookies).
 
@@ -36,5 +49,5 @@ Recuerda: al cambiar variables de entorno en Vercel hay que volver a desplegar.
 - Páginas: `/` (portada), `/pisos` (listado con filtros), `/pisos/[slug]` (ficha con galería y formulario), `/quienes-somos`, `/contacto`. La landing de captación sigue en `/vender` y se enlaza desde toda la web.
 - Pisos: se gestionan en `/panel/pisos` (crear, editar, fotos, estado). Solo se ven en la web los pisos «Publicado» y «Reservado». Mientras no haya ninguno, la web muestra pisos de **ejemplo** marcados como tales (`src/lib/pisos.ts`).
 - Mensajes de compradores: `/api/contacto` → tabla `mensajes`, visibles en `/panel/mensajes` y con aviso por email (Resend).
-- Antes de usar el panel de pisos, ejecuta `supabase/migrations/0003_pisos_mensajes.sql` en el SQL Editor de Supabase (crea las tablas, los permisos y la carpeta pública de fotos `pisos`).
+- Antes de usar el panel de pisos, ejecuta `supabase/migrations/0004_pisos_mensajes.sql` en el SQL Editor de Supabase (crea las tablas, los permisos y la carpeta pública de fotos `pisos`).
 - Datos de contacto de la agencia (teléfono, dirección, WhatsApp, horario): `src/lib/site.ts`.

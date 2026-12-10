@@ -33,7 +33,7 @@ export default async function Mensajes({ searchParams }: PageProps<"/panel/mensa
           <Link key={e} href={`/panel/mensajes?estado=${e}`} className={filtro === e ? "on" : ""}>{ESTADO_MSG_LABEL[e]} <b>{all.filter((r) => r.estado === e).length}</b></Link>
         ))}
       </nav>
-      {error && <p className="panel-error">No se han podido cargar los mensajes ({error.code}). Si es la primera vez, ejecuta el SQL <b>0003_pisos_mensajes.sql</b> en Supabase.</p>}
+      {error && <p className="panel-error">No se han podido cargar los mensajes ({error.code}). Si es la primera vez, ejecuta el SQL <b>0004_pisos_mensajes.sql</b> en Supabase.</p>}
       {!error && rows.length === 0 && <p className="panel-empty">No hay mensajes {filtro ? "en este estado" : "todavía"}.</p>}
       <ul className="panel-list">
         {rows.map((r) => {
