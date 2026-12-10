@@ -1,11 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "@/lib/admin";
+import { esLunesMadrid, informeSemanal } from "@/lib/informe";
 import { SEG_COLUMNS, enviarPaso, pasoPendiente, resumenAgencia, seguimientoActivo, type LeadSeg } from "@/lib/seguimiento";
 
 /**
  * Lo llama Vercel Cron una vez al día (vercel.json), con la cabecera Authorization: Bearer CRON_SECRET.
  * 1) Envía a cada propietario el email de seguimiento que le toque (día 2 o día 7).
  * 2) Manda a la agencia el resumen de contactos calientes y sin llamar.
+ * 3) Los lunes, además, el informe semanal de marketing.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -32,5 +34,13 @@ export async function GET(request: Request) {
     }
   }
   const enResumen = await resumenAgencia(leads);
-  return Response.json({ ok: true, seguimientoActivo: seguimientoActivo(), enviados, enResumen });
+  let informe = false;
+  if (esLunesMadrid()) {
+    try {
+      informe = await informeSemanal(db, leads);
+    } catch (e) {
+      console.error("[seguimiento] informe semanal falló", e);
+    }
+  }
+  return Response.json({ ok: true, seguimientoActivo: seguimientoActivo(), enviados, enResumen, informe });
 }

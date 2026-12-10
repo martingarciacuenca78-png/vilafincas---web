@@ -1,0 +1,15 @@
+import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/email";
+import { getPisosWeb } from "@/lib/pisos-data";
+import { ZONAS_SEO } from "@/lib/zonas-seo";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = siteUrl();
+  const fijas = ["", "/vender", "/pisos", "/quienes-somos", "/contacto"].map((p) => ({
+    url: `${base}${p}`, changeFrequency: "weekly" as const, priority: p === "" || p === "/vender" ? 1 : 0.7,
+  }));
+  const zonas = ZONAS_SEO.map((z) => ({ url: `${base}/vender-piso/${z.slug}`, changeFrequency: "monthly" as const, priority: 0.8 }));
+  const { pisos, ejemplos } = await getPisosWeb();
+  const fichas = ejemplos ? [] : pisos.map((p) => ({ url: `${base}/pisos/${p.slug}`, changeFrequency: "weekly" as const, priority: 0.6 }));
+  return [...fijas, ...zonas, ...fichas];
+}
