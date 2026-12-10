@@ -43,3 +43,11 @@ El cron está en `vercel.json` (`/api/cron/seguimiento`, una vez al día, válid
 - Confirmación al propietario por WhatsApp.
 - Meta Pixel + Conversions API (evento `Lead`).
 - Vídeo real, opiniones reales de clientes y textos legales (privacidad, cookies).
+
+## Web pública y pisos
+
+- Páginas: `/` (portada), `/pisos` (listado con filtros), `/pisos/[slug]` (ficha con galería y formulario), `/quienes-somos`, `/contacto`. La landing de captación sigue en `/vender` y se enlaza desde toda la web.
+- Pisos: se gestionan en `/panel/pisos` (crear, editar, fotos, estado). Solo se ven en la web los pisos «Publicado» y «Reservado». Mientras no haya ninguno, la web muestra pisos de **ejemplo** marcados como tales (`src/lib/pisos.ts`).
+- Mensajes de compradores: `/api/contacto` → tabla `mensajes`, visibles en `/panel/mensajes` y con aviso por email (Resend).
+- Antes de usar el panel de pisos, ejecuta `supabase/migrations/0004_pisos_mensajes.sql` en el SQL Editor de Supabase (crea las tablas, los permisos y la carpeta pública de fotos `pisos`).
+- Datos de contacto de la agencia (teléfono, dirección, WhatsApp, horario): `src/lib/site.ts`.

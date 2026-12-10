@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ESTADOS, ESTADO_LABEL, isLoggedIn, supabaseAdmin, type Estado } from "@/lib/admin";
-import { logout } from "./actions";
+import PanelNav from "./PanelNav";
 import LeadEditor from "./LeadEditor";
 
 export const metadata: Metadata = { title: "Contactos · VILAFINCAS", robots: { index: false, follow: false } };
@@ -32,10 +32,7 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
 
   return (
     <main className="panel">
-      <header className="panel-top">
-        <p className="brand">VILA<span>FINCAS</span> <small>Contactos</small></p>
-        <form action={logout}><button className="panel-link">Salir</button></form>
-      </header>
+      <PanelNav active="/panel" />
 
       <nav className="panel-tabs" aria-label="Filtrar por estado">
         <Link href="/panel" className={!filtro ? "on" : ""}>Todos <b>{all.length}</b></Link>

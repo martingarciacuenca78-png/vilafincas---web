@@ -1,0 +1,34 @@
+import Link from "next/link";
+import { SITE } from "@/lib/site";
+
+export default function SiteFooter() {
+  return (
+    <footer className="sitefoot">
+      <div className="wrap sf-grid">
+        <div>
+          <Link href="/" className="brand">VILA<span>FINCAS</span></Link>
+          <p>Inmobiliaria en {SITE.ciudad}. Compra y venta de viviendas en el Baix Llobregat y el área de Barcelona.</p>
+        </div>
+        <div>
+          <h4>Web</h4>
+          <Link href="/pisos">Pisos en venta</Link>
+          <Link href="/vender">Vender mi vivienda</Link>
+          <Link href="/quienes-somos">Quiénes somos</Link>
+          <Link href="/contacto">Contacto</Link>
+        </div>
+        <div>
+          <h4>Contacto</h4>
+          {SITE.direccion && <span>{SITE.direccion}</span>}
+          {SITE.telefono && <a href={`tel:${SITE.telefono.replace(/\s/g, "")}`}>{SITE.telefono}</a>}
+          {SITE.email && <a href={`mailto:${SITE.email}`}>{SITE.email}</a>}
+          {SITE.horario && <span>{SITE.horario}</span>}
+          <Link href="/contacto">Escríbenos</Link>
+        </div>
+      </div>
+      <div className="wrap sf-legal">
+        <span>© {SITE.nombre}</span>
+        <span>Aviso legal · Política de privacidad · Cookies</span>
+      </div>
+    </footer>
+  );
+}

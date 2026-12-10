@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { createClient } from "@supabase/supabase-js";
 
 export const SESSION_COOKIE = "vf_panel";
 export const ESTADOS = ["nuevo", "contactado", "valoracion", "exclusiva", "descartado"] as const;
@@ -36,9 +35,4 @@ export async function isLoggedIn(): Promise<boolean> {
   return !!token && !!value && safeEqual(value, token);
 }
 
-export function supabaseAdmin() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase no configurado");
-  return createClient(url, key, { auth: { persistSession: false } });
-}
+export { supabaseAdmin } from "./db";

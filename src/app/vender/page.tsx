@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import HeroPhoto from "@/components/HeroPhoto";
 import LeadForm from "@/components/LeadForm";
 import Reveal from "@/components/Reveal";
@@ -30,8 +31,9 @@ export default function VenderPage() {
   return (
     <main className="lux">
       <nav className="topnav" aria-label="Principal">
-        <a href="#top" className="brand">VILA<span>FINCAS</span></a>
+        <Link href="/" className="brand">VILA<span>FINCAS</span></Link>
         <div className="navlinks">
+          <Link href="/pisos">Ver pisos</Link>
           <a href="#metodo">Método</a>
           <a href="#zonas">Zonas</a>
           <a href="#faq">Preguntas</a>

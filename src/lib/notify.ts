@@ -1,5 +1,6 @@
 import type { Lead } from "./lead";
-import { agencyEmails, esc, sendEmail } from "./email";
+import { agencyEmails, esc, sendEmail, siteUrl } from "./email";
+import { MOTIVOS, type Mensaje } from "./mensaje";
 
 /** A partir de esta puntuación el contacto se marca como caliente. */
 export const CALIENTE = 80;
@@ -29,4 +30,21 @@ ${caliente ? `<p style="background:#fde8e1;color:#9a2b0c;padding:10px 14px;borde
     to, replyTo: lead.email, html,
     subject: `${caliente ? "🔥 CALIENTE · " : ""}Nuevo contacto: ${lead.nombre} · ${lead.municipio} · ${lead.plazo}`,
   });
+}
+
+/** Avisa por email a la agencia de un mensaje de un comprador. */
+export async function notifyNewMensaje(m: Mensaje, piso: string | null, pisoPath: string | null): Promise<void> {
+  const to = agencyEmails();
+  if (to.length === 0) return;
+  const tel = m.telefono.replace(/^\+?34/, "");
+  const rows: [string, string][] = [
+    ["Nombre", m.nombre], ["Teléfono", m.telefono], ["Email", m.email], ["Motivo", MOTIVOS[m.motivo]],
+    ...(piso ? [["Piso", piso] as [string, string]] : []), ["Mensaje", m.mensaje || "(sin mensaje)"],
+  ];
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
+<h2 style="margin:0 0 12px">${m.motivo === "visita" ? "Petición de visita" : "Nuevo mensaje de un comprador"}</h2>
+<table cellpadding="6" style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="color:#666;vertical-align:top">${k}</td><td><b>${esc(v).replace(/\n/g, "<br>")}</b></td></tr>`).join("")}</table>
+<p style="margin-top:16px"><a href="tel:+34${esc(tel)}">Llamar ahora</a> · <a href="https://wa.me/34${esc(tel)}">Escribir por WhatsApp</a>${pisoPath ? ` · <a href="${siteUrl()}${pisoPath}">Ver el piso</a>` : ""}</p>
+</div>`;
+  await sendEmail({ to, replyTo: m.email, html, subject: `${MOTIVOS[m.motivo]}: ${m.nombre}${piso ? ` · ${piso}` : ""}` });
 }
