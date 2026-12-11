@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
+import { ZONAS_SEO } from "@/lib/zonas-seo";
 
 export default function SiteFooter() {
   return (
@@ -15,6 +16,10 @@ export default function SiteFooter() {
           <Link href="/vender">Vender mi vivienda</Link>
           <Link href="/quienes-somos">Quiénes somos</Link>
           <Link href="/contacto">Contacto</Link>
+        </div>
+        <div>
+          <h4>Vender piso en</h4>
+          {ZONAS_SEO.slice(0, 6).map((z) => <Link key={z.slug} href={`/vender-piso/${z.slug}`}>{z.nombre}</Link>)}
         </div>
         <div>
           <h4>Contacto</h4>

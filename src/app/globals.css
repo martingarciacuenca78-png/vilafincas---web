@@ -421,7 +421,7 @@ details p{margin:12px 0 0;color:var(--muted);font-size:17px}
 
 /* Pie */
 .sitefoot{background:var(--ink);color:#a9a0b4;padding:70px 0 30px;font-size:15px}
-.sf-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+.sf-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
 .sitefoot .brand{color:var(--ivory);font-size:22px;display:inline-block;margin-bottom:12px}
 .sitefoot h4{color:var(--ivory);font:600 15px var(--sans);margin:0 0 12px}
 .sf-grid>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start}

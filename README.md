@@ -39,6 +39,14 @@ Requiere ejecutar `supabase/migrations/0003_seguimiento.sql` y definir `CRON_SEC
 
 El cron está en `vercel.json` (`/api/cron/seguimiento`, una vez al día, válido en el plan gratuito).
 
+## SEO local
+- `/sitemap.xml` y `/robots.txt` automáticos (el panel, la API y `/baja` no se indexan).
+- Ficha de empresa para Google (schema.org `RealEstateAgent`) con los datos de `src/lib/site.ts`: rellena dirección y teléfono allí.
+- Páginas `/vender-piso/<municipio>` (Viladecans, Gavà, Castelldefels…) para búsquedas como "vender piso en Gavà". Se editan en `src/lib/zonas-seo.ts`.
+
+## Informe semanal de marketing
+Los lunes, el mismo cron envía a `LEAD_NOTIFY_EMAIL` un informe: propietarios nuevos de la semana frente a la anterior, calientes, municipios, mensajes de la web, bajas y en qué estado están los contactos.
+
 ## Pendiente
 - Confirmación al propietario por WhatsApp.
 - Meta Pixel + Conversions API (evento `Lead`).

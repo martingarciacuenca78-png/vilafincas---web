@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { SITE } from "./site";
 import { agencyEmails, esc, sendEmail, siteUrl } from "./email";
 import { CALIENTE } from "./notify";
 
@@ -30,7 +31,7 @@ export const seguimientoActivo = () => !!process.env.LEAD_FROM_EMAIL && process.
 const nombrePila = (n: string) => n.trim().split(/\s+/)[0] ?? "";
 
 function plantilla(l: LeadSeg, cuerpo: string): string {
-  const tel = process.env.AGENCIA_TELEFONO;
+  const tel = process.env.AGENCIA_TELEFONO || SITE.telefono;
   const baja = `${siteUrl()}/baja?t=${l.baja_token}`;
   return `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.55;color:#1d1d1f;max-width:560px">
 ${cuerpo}
