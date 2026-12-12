@@ -11,7 +11,12 @@ import PanelNav from "../../PanelNav";
 import TareaList from "../../TareaList";
 import CitaList from "../../CitaList";
 import LeadEditor from "../../LeadEditor";
-import { ActividadForm, CitaForm, ContactoForm, EtapaSelect, TareaForm } from "../../crm-ui";
+import { ActividadForm, BusquedaForm, CitaForm, ContactoForm, EnviarPiso, EtapaSelect, RelacionSelect, TareaForm, VincularPiso } from "../../crm-ui";
+import { BUSCA_COLS, encaje, textoWhatsApp, waLink, type Busqueda, type PisoCruce, type Relacion } from "@/lib/cruce";
+import { pisosEnVenta } from "@/lib/cruce-data";
+import { siteUrl } from "@/lib/email";
+import { ZONAS } from "@/lib/site";
+import { quitarRelacion } from "../../crm-actions";
 import { borrarActividad, borrarContacto } from "../../crm-actions";
 
 export const metadata: Metadata = { title: "Ficha · Panel VILAFINCAS", robots: { index: false, follow: false } };
@@ -29,7 +34,7 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
   if (!c) notFound();
   const contacto = c as Contacto;
 
-  const [acts, tareas, leads, msgs, usuarios, pisos, citasRes] = await Promise.all([
+  const [acts, tareas, leads, msgs, usuarios, pisos, citasRes, buscaRes, relRes, enVenta] = await Promise.all([
     db.from("actividades").select("*").eq("contacto_id", id).order("created_at", { ascending: false }).limit(300),
     db.from("tareas").select(TAREA_COLS).eq("contacto_id", id).order("vence_at").limit(200),
     db.from("leads").select("id,created_at,tipo,municipio,cp,plazo,anunciada,puntuacion,estado,notas").eq("contacto_id", id).order("created_at", { ascending: false }),
@@ -37,7 +42,18 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
     listUsuarios(db, false),
     db.from("pisos").select("id,titulo,ref,estado").neq("estado", "vendido").order("created_at", { ascending: false }).limit(200),
     db.from("citas").select(CITA_COLS).eq("contacto_id", id).order("inicio_at", { ascending: false }).limit(100),
+    db.from("contactos").select(BUSCA_COLS).eq("id", id).single(),
+    db.from("contacto_pisos").select("id,piso_id,relacion,updated_at").eq("contacto_id", id).order("updated_at", { ascending: false }),
+    pisosEnVenta(db),
   ]);
+  const busqueda = buscaRes.error ? null : (buscaRes.data as Busqueda);
+  const relaciones = (relRes.data ?? []) as { id: string; piso_id: string; relacion: Relacion; updated_at: string }[];
+  const relDe = new Map(relaciones.map((r) => [r.piso_id, r.relacion]));
+  const esComprador = contacto.tipo !== "propietario";
+  const encajan = busqueda && esComprador
+    ? enVenta.map((p) => ({ p, e: encaje(p, busqueda) })).filter((x) => x.e.encaja && relDe.get(x.p.id) !== "descartado").sort((a, b) => b.e.puntos - a.e.puntos).slice(0, 12)
+    : [];
+  const sinFiltros = busqueda && !busqueda.busca_municipios.length && !busqueda.busca_tipos.length && !busqueda.busca_precio_max;
   const citas = (citasRes.data ?? []) as Cita[];
   const ahoraIso = desdeAhora(0);
   const proximas = citas.filter((c) => c.inicio_at >= ahoraIso || c.estado === "pendiente").reverse();
@@ -91,6 +107,33 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
             <ActividadForm contactoId={id} pisos={listaPisos} />
           </div>
 
+          {esComprador && busqueda && (
+            <div className="crm-box">
+              <h2 className="pf-h">Pisos que le encajan <small className="pf-help">{busqueda.busca_activa ? `${encajan.length} de ${enVenta.length} en venta` : "activa la búsqueda para cruzar"}</small></h2>
+              {busqueda.busca_activa && sinFiltros && <p className="pf-help">Pon al menos zona, tipo o precio máximo para que el cruce tenga sentido.</p>}
+              {busqueda.busca_activa && !sinFiltros && encajan.length === 0 && <p className="panel-empty">Ahora mismo ningún piso en venta encaja. Te avisaremos en «Hoy» cuando entre uno.</p>}
+              <ul className="crm-matches">
+                {busqueda.busca_activa && !sinFiltros && encajan.map(({ p, e }) => (
+                  <li key={p.id}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del panel */}
+                    {p.fotos[0] ? <img src={p.fotos[0]} alt="" /> : <span className="crm-noimg">🏠</span>}
+                    <div>
+                      <Link href={`/panel/pisos/${p.id}`}><b>{p.titulo}</b></Link>
+                      <p className="crm-t-meta">{p.barrio ? `${p.barrio}, ` : ""}{p.municipio} · {p.precio ? euros(p.precio) : "consultar"}{p.habitaciones ? ` · ${p.habitaciones} hab.` : ""}{p.m2 ? ` · ${p.m2} m²` : ""}</p>
+                      <p className="crm-t-meta"><span className="crm-score">{e.puntos}%</span> {e.motivos.join(" · ")}{e.fallos.length ? ` · ⚠️ ${e.fallos.join(", ")}` : ""}</p>
+                    </div>
+                    <EnviarPiso contactoId={id} pisoId={p.id} enviado={relDe.has(p.id) && relDe.get(p.id) !== "interesado"}
+                      href={tel ? waLink(tel, textoWhatsApp(contacto.nombre, p as PisoCruce, `${siteUrl()}/pisos/${p.slug}`)) : null} />
+                  </li>
+                ))}
+              </ul>
+              <details className="crm-det" open={!busqueda.busca_activa}>
+                <summary>Qué busca</summary>
+                <BusquedaForm id={id} b={busqueda} zonas={ZONAS} />
+              </details>
+            </div>
+          )}
+
           <h2 className="pf-h">Historial <small className="pf-help">{historial.length} entradas</small></h2>
           {acts.error && <p className="panel-error">No se ha podido cargar el historial ({acts.error.code}).</p>}
           <ol className="crm-timeline">
@@ -125,6 +168,23 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
               <details className="crm-det"><summary>{hechas.length} hecha{hechas.length > 1 ? "s" : ""}</summary><TareaList tareas={hechas} nombres={nombres} /></details>
             )}
           </div>
+
+          {!buscaRes.error && (
+            <div className="crm-box">
+              <h2 className="pf-h">Pisos vinculados</h2>
+              {relaciones.length === 0 && <p className="panel-empty">{esComprador ? "Ninguno todavía." : "Vincula aquí el piso que vende."}</p>}
+              <ul className="crm-mini">
+                {relaciones.map((r) => (
+                  <li key={r.id} className="crm-rel">
+                    <Link href={`/panel/pisos/${r.piso_id}`}>{tituloPiso[r.piso_id] ?? "Piso (vendido)"}</Link>
+                    <RelacionSelect contactoId={id} pisoId={r.piso_id} relacion={r.relacion} />
+                    <form action={quitarRelacion}><input type="hidden" name="id" value={r.id} /><button className="panel-link danger" aria-label="Quitar">✕</button></form>
+                  </li>
+                ))}
+              </ul>
+              <VincularPiso contactoId={id} pisos={listaPisos.filter((p) => !relDe.has(p.id))} porDefecto={esComprador ? "interesado" : "propietario"} />
+            </div>
+          )}
 
           <div className="crm-box">
             <h2 className="pf-h">Citas y visitas</h2>

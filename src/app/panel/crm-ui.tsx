@@ -3,8 +3,11 @@
 import { useActionState, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import {
-  actualizarContacto, cambiarMiPassword, crearCita, crearContacto, crearTarea, crearUsuario, editarUsuario, moverEtapa, registrarActividad, type Res,
+  actualizarContacto, cambiarMiPassword, crearCita, crearContacto, crearTarea, crearUsuario, editarUsuario, guardarBusqueda, moverEtapa,
+  registrarActividad, relacionPiso, type Res,
 } from "./crm-actions";
+import { RELACIONES, type Busqueda } from "@/lib/cruce";
+import { EXTRAS, TIPOS_PISO } from "@/lib/pisos";
 import { RESULTADOS, TIPOS_ACT, TIPOS_ACT_MANUAL, TIPOS_CITA, TIPOS_CONTACTO, type Contacto, type Usuario } from "@/lib/crm";
 
 function Estado({ r }: { r: Res }) {
@@ -277,5 +280,86 @@ export function CitaForm({
         <Estado r={r} />
       </div>
     </form>
+  );
+}
+
+/* ---------- Comprador: qué busca ---------- */
+export function BusquedaForm({ id, b, zonas }: { id: string; b: Busqueda; zonas: string[] }) {
+  const [r, action, pending] = useActionState(guardarBusqueda, null);
+  return (
+    <form action={action} className="pf-grid crm-form">
+      <input type="hidden" name="id" value={id} />
+      <label className="pf-chk span3 star"><input type="checkbox" name="busca_activa" defaultChecked={b.busca_activa} /> Está buscando piso ahora (cruzar con los pisos)</label>
+      <label className="span3">Zonas <span className="pf-help">separadas por comas</span>
+        <input name="busca_municipios" list="crm-zonas" defaultValue={b.busca_municipios.join(", ")} placeholder="Viladecans, Gavà, Castelldefels" />
+        <datalist id="crm-zonas">{zonas.map((z) => <option key={z} value={z} />)}</datalist>
+      </label>
+      <label>Precio mínimo (€)<input name="busca_precio_min" inputMode="numeric" defaultValue={b.busca_precio_min ?? ""} /></label>
+      <label>Precio máximo (€)<input name="busca_precio_max" inputMode="numeric" defaultValue={b.busca_precio_max ?? ""} placeholder="250000" /></label>
+      <label>Habitaciones (mín.)<input name="busca_habitaciones" type="number" min={0} max={10} defaultValue={b.busca_habitaciones ?? ""} /></label>
+      <label>m² (mín.)<input name="busca_m2" type="number" min={0} defaultValue={b.busca_m2 ?? ""} /></label>
+      <fieldset className="pf-extras span3">
+        <legend>Tipo de vivienda</legend>
+        {TIPOS_PISO.map((t) => <label key={t} className="pf-chk"><input type="checkbox" name="busca_tipos" value={t} defaultChecked={b.busca_tipos.includes(t)} /> {t}</label>)}
+      </fieldset>
+      <fieldset className="pf-extras span3">
+        <legend>Imprescindible</legend>
+        {EXTRAS.map(([k, l]) => <label key={k} className="pf-chk"><input type="checkbox" name="busca_extras" value={k} defaultChecked={b.busca_extras.includes(k)} /> {l}</label>)}
+      </fieldset>
+      <label className="span3">Otras preferencias<textarea name="busca_notas" rows={2} defaultValue={b.busca_notas ?? ""} placeholder="Cerca de colegios, planta alta, necesita hipoteca…" /></label>
+      <div className="span3 pl-save"><button className="btn" disabled={pending}>{pending ? "Guardando…" : "Guardar búsqueda"}</button><Estado r={r} /></div>
+    </form>
+  );
+}
+
+/* ---------- Enviar un piso por WhatsApp (y dejarlo apuntado) ---------- */
+export function EnviarPiso({ contactoId, pisoId, href, enviado }: { contactoId: string; pisoId: string; href: string | null; enviado?: boolean }) {
+  const [pending, start] = useTransition();
+  const [hecho, setHecho] = useState(!!enviado);
+  return (
+    <span className="crm-enviar">
+      {href && (
+        <a className="btn" href={href} target="_blank" rel="noreferrer"
+          onClick={() => start(async () => { const r = await relacionPiso(contactoId, pisoId, "enviado"); if (r?.ok) setHecho(true); })}>
+          💬 {hecho ? "Reenviar" : "Enviar por WhatsApp"}
+        </a>
+      )}
+      {!href && !hecho && (
+        <button className="btn" disabled={pending} onClick={() => start(async () => { const r = await relacionPiso(contactoId, pisoId, "enviado"); if (r?.ok) setHecho(true); })}>Marcar como enviado</button>
+      )}
+      {hecho && <span className="crm-ok">Enviado ✓</span>}
+    </span>
+  );
+}
+
+/* ---------- Relación contacto ↔ piso ---------- */
+export function RelacionSelect({ contactoId, pisoId, relacion }: { contactoId: string; pisoId: string; relacion: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <select aria-label="Relación con el piso" defaultValue={relacion} disabled={pending}
+      onChange={(e) => { const v = e.target.value; start(async () => { await relacionPiso(contactoId, pisoId, v); }); }}>
+      {Object.entries(RELACIONES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+    </select>
+  );
+}
+
+export function VincularPiso({ contactoId, pisos, porDefecto = "interesado" }: { contactoId: string; pisos: { id: string; titulo: string }[]; porDefecto?: string }) {
+  const [pending, start] = useTransition();
+  const [piso, setPiso] = useState("");
+  const [rel, setRel] = useState(porDefecto);
+  const [r, setR] = useState<Res>(null);
+  if (pisos.length === 0) return null;
+  return (
+    <div className="crm-tarea-form">
+      <select value={piso} onChange={(e) => setPiso(e.target.value)} aria-label="Piso">
+        <option value="">Elige un piso…</option>
+        {pisos.map((p) => <option key={p.id} value={p.id}>{p.titulo}</option>)}
+      </select>
+      <select value={rel} onChange={(e) => setRel(e.target.value)} aria-label="Relación">
+        {Object.entries(RELACIONES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+      </select>
+      <button className="btn" type="button" disabled={!piso || pending} onClick={() => start(async () => { setR(await relacionPiso(contactoId, piso, rel)); setPiso(""); })}>Vincular</button>
+      <Estado r={r} />
+    </div>
   );
 }

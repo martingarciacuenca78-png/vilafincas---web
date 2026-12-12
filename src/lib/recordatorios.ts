@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { agencyEmails, esc, sendEmail, siteUrl } from "./email";
+import { cruces, pisosEnVenta } from "./cruce-data";
 import { CITA_COLS, TIPOS_CITA, fechaCorta, horaMadrid, inicioDia, type Cita, type Tarea } from "./crm";
 
 /**
@@ -18,7 +19,21 @@ export async function recordatoriosTareas(db: SupabaseClient): Promise<number> {
   const { data: cd } = await db.from("citas").select(CITA_COLS).gte("inicio_at", inicioDia(0)).lt("inicio_at", inicioDia(1))
     .eq("estado", "pendiente").order("inicio_at");
   const citas = (cd ?? []) as Cita[];
-  if (tareas.length === 0 && citas.length === 0) return 0;
+  // Pisos publicados en las últimas 24 h que encajan con compradores.
+  let cruceHtml = "";
+  try {
+    const desde = new Date(Date.now() - 86_400_000).toISOString();
+    const nuevos = (await pisosEnVenta(db)).filter((p) => p.publicado_at && p.publicado_at >= desde);
+    const cs = nuevos.length ? await cruces(db, { pisos: nuevos }) : [];
+    if (cs.length) {
+      cruceHtml = `<h3 style="margin:0 0 6px">🏠 Pisos nuevos que encajan con compradores (${cs.length})</h3><ul style="padding-left:18px">${cs.slice(0, 30).map(({ comprador: c, piso: p, e }) =>
+        `<li style="margin:0 0 8px"><a href="${siteUrl()}/panel/contactos/${c.id}">${esc(c.nombre)}</a> ← <b>${esc(p.titulo)}</b> (${esc(p.municipio)}) · ${e.puntos}%</li>`).join("")}</ul>
+<p style="color:#666">Ábrelo en el CRM para enviárselo por WhatsApp con un toque.</p>`;
+    }
+  } catch (e) {
+    console.error("[recordatorios] cruce", e);
+  }
+  if (tareas.length === 0 && citas.length === 0 && !cruceHtml) return 0;
 
   const [{ data: us }, { data: cs }] = await Promise.all([
     db.from("usuarios").select("id,nombre,email,activo"),
@@ -43,6 +58,7 @@ export async function recordatoriosTareas(db: SupabaseClient): Promise<number> {
   const html = (titulo: string, lista: Tarea[], grupos: Map<string, Tarea[]> | undefined, cs: Cita[]) => `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
 <h2 style="margin:0 0 12px">${titulo}</h2>
 ${bloqueCitas(cs)}
+${grupos ? cruceHtml : ""}
 ${lista.length === 0 ? "" : grupos
     ? [...grupos].map(([nombre, ts]) => `<h3 style="margin:16px 0 6px">${esc(nombre)} (${ts.length})</h3><ul style="padding-left:18px">${ts.map(fila).join("")}</ul>`).join("")
     : `<ul style="padding-left:18px">${lista.map(fila).join("")}</ul>`}
@@ -50,7 +66,7 @@ ${lista.length === 0 ? "" : grupos
 
   const vencidas = tareas.filter((t) => t.vence_at < ahora).length;
   const asunto = (n: number, v: number, nc: number) =>
-    [nc ? `📅 ${nc} cita${nc > 1 ? "s" : ""}` : null, n ? `⏰ ${n} tarea${n > 1 ? "s" : ""}${v ? ` (${v} vencida${v > 1 ? "s" : ""})` : ""}` : null].filter(Boolean).join(" · ") + " hoy";
+    ([nc ? `📅 ${nc} cita${nc > 1 ? "s" : ""}` : null, n ? `⏰ ${n} tarea${n > 1 ? "s" : ""}${v ? ` (${v} vencida${v > 1 ? "s" : ""})` : ""}` : null].filter(Boolean).join(" · ") || "🏠 Pisos nuevos para tus compradores") + (n || nc ? " hoy" : "");
 
   // A la agencia, agrupado por persona.
   const grupos = new Map<string, Tarea[]>();
