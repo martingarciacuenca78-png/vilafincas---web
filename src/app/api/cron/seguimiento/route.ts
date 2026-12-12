@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "@/lib/admin";
 import { esLunesMadrid, informeSemanal } from "@/lib/informe";
+import { recordatoriosTareas } from "@/lib/recordatorios";
 import { SEG_COLUMNS, enviarPaso, pasoPendiente, resumenAgencia, seguimientoActivo, type LeadSeg } from "@/lib/seguimiento";
 
 /**
@@ -8,6 +9,7 @@ import { SEG_COLUMNS, enviarPaso, pasoPendiente, resumenAgencia, seguimientoActi
  * 1) Envía a cada propietario el email de seguimiento que le toque (día 2 o día 7).
  * 2) Manda a la agencia el resumen de contactos calientes y sin llamar.
  * 3) Los lunes, además, el informe semanal de marketing.
+ * 4) Recordatorio de tareas del CRM vencidas y de hoy.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -42,5 +44,11 @@ export async function GET(request: Request) {
       console.error("[seguimiento] informe semanal falló", e);
     }
   }
-  return Response.json({ ok: true, seguimientoActivo: seguimientoActivo(), enviados, enResumen, informe });
+  let tareas = 0;
+  try {
+    tareas = await recordatoriosTareas(db);
+  } catch (e) {
+    console.error("[seguimiento] recordatorio de tareas falló", e);
+  }
+  return Response.json({ ok: true, seguimientoActivo: seguimientoActivo(), enviados, enResumen, informe, tareas });
 }
