@@ -17,6 +17,7 @@ export default function PisoCard({ p, priority = false }: { p: Piso; priority?: 
             {p.ejemplo && <span className="badge ej">Ejemplo</span>}
             {p.estado === "reservado" && <span className="badge res">Reservado</span>}
             <span className="badge">{p.tipo}</span>
+            {p.tour_url && <span className="badge tour3d">Tour 3D</span>}
           </div>
           <span className="pcard-price">{precioTxt(p)}</span>
         </div>

@@ -5,7 +5,7 @@ import { ZONAS_SEO } from "@/lib/zonas-seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const fijas = ["", "/vender", "/pisos", "/quienes-somos", "/contacto"].map((p) => ({
+  const fijas = ["", "/vender", "/pisos", "/quienes-somos", "/oficina", "/contacto"].map((p) => ({
     url: `${base}${p}`, changeFrequency: "weekly" as const, priority: p === "" || p === "/vender" ? 1 : 0.7,
   }));
   const zonas = ZONAS_SEO.map((z) => ({ url: `${base}/vender-piso/${z.slug}`, changeFrequency: "monthly" as const, priority: 0.8 }));

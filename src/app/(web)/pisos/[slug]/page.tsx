@@ -6,11 +6,13 @@ import ContactForm from "@/components/ContactForm";
 import Icon from "@/components/Icon";
 import PisoCard from "@/components/PisoCard";
 import PisoGallery from "@/components/PisoGallery";
+import TourViewer from "@/components/TourViewer";
 import Reveal from "@/components/Reveal";
 import VenderCTA from "@/components/VenderCTA";
 import { EXTRAS, lugarTxt, precioTxt } from "@/lib/pisos";
 import { getPisoWeb, getPisosWeb } from "@/lib/pisos-data";
 import { SITE } from "@/lib/site";
+import { tourEmbed } from "@/lib/tour";
 
 export async function generateStaticParams() {
   const { pisos } = await getPisosWeb();
@@ -38,6 +40,7 @@ async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] 
     p.planta && { icon: "floor", k: "Planta", v: p.planta },
     p.cert_energetico && { icon: "energy", k: "Cert. energético", v: p.cert_energetico },
   ].filter(Boolean) as { icon: string; k: string; v: string | number }[];
+  const tour = tourEmbed(p.tour_url);
   const mapQ = encodeURIComponent(`${p.barrio ? p.barrio + ", " : ""}${p.municipio}, Barcelona`);
   const wa = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Hola, me interesa el piso «${p.titulo}» (${p.municipio}).`)}` : null;
 
@@ -52,6 +55,7 @@ async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] 
               <p className="kicker">{p.tipo} en venta{p.ref ? ` · Ref. ${p.ref}` : ""}</p>
               <h1>{p.titulo}</h1>
               <p className="lead"><Icon name="pin" size={18} /> {lugarTxt(p)}</p>
+              {tour && <a href="#tour" className="tour-chip"><Icon name="cube" size={18} /> Tour 3D disponible</a>}
             </div>
             <div className="fh-price">
               {p.ejemplo && <span className="badge ej">Ejemplo</span>}
@@ -68,6 +72,13 @@ async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] 
           <div className="ficha-main">
             <PisoGallery fotos={p.fotos} titulo={p.titulo} />
             {p.ejemplo && <p className="ej-note">Este piso es un <b>ejemplo</b> para mostrar cómo se verán las fichas. No es una vivienda real.</p>}
+            {tour && (
+              <div id="tour" className="tour-anchor"><Reveal className="tour-sec">
+                <h2>Tour virtual 3D</h2>
+                <p className="muted">Muévete por la vivienda desde el móvil o el ordenador. Pulsa el icono de pantalla completa para verla en grande.</p>
+                <TourViewer tour={tour} poster={p.fotos[1] ?? p.fotos[0]} titulo={p.titulo} ejemplo={p.ejemplo} />
+              </Reveal></div>
+            )}
             <ul className="datos">
               {datos.map((d) => <li key={d.k}><Icon name={d.icon} size={22} /><span>{d.k}</span><b>{d.v}</b></li>)}
             </ul>

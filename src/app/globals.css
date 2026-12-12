@@ -534,3 +534,31 @@ details p{margin:12px 0 0;color:var(--muted);font-size:17px}
   .hchip.c2{display:none}
   .hcard.h1{transform:rotateY(-10deg) translateZ(-60px) translateX(4%)}
 }
+
+/* Tours 3D */
+.tour{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:var(--ink);box-shadow:0 50px 90px -40px #2a1d45aa}
+.tour iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tour-start{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 30% 20%,#3a2a55,var(--ink));color:#fff;font:inherit}
+.tour-start img{object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.tour-start:hover img{transform:scale(1.05)}
+.tour-shade{position:absolute;inset:0;background:linear-gradient(#0d0b1433,#0d0b14b3)}
+.tour-cta{position:relative;z-index:1;display:grid;justify-items:center;gap:6px;text-align:center;padding:20px}
+.tour-cta b{font:700 clamp(22px,2.6vw,32px) var(--display);letter-spacing:-.02em}
+.tour-cta small{font-size:15px;color:#e5dce6}
+.tour-ic{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 #e2733d88;animation:tourpulse 2.2s infinite;margin-bottom:8px}
+@keyframes tourpulse{70%{box-shadow:0 0 0 22px #e2733d00}100%{box-shadow:0 0 0 0 #e2733d00}}
+.tour-badge{position:absolute;top:16px;left:16px;z-index:2}
+.tour-anchor{scroll-margin-top:90px}
+.tour-sec{margin-top:44px}
+.tour-sec h2{font-size:clamp(24px,2.4vw,32px)}
+.tour-chip{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;font-weight:600;color:#fff;background:#ffffff14;border:1px solid #ffffff33;border-radius:999px;padding:8px 16px;text-decoration:none;transition:background .2s}
+.tour-chip:hover{background:var(--acc);border-color:var(--acc)}
+.tour-chip svg{color:var(--acc2)}.tour-chip:hover svg{color:#fff}
+.badge.tour3d{background:var(--ink);color:#fff}
+.tour-note{margin:18px 0 0}
+.ofi-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:60px}
+.ofi-list{list-style:none;padding:0;margin:20px 0 28px;display:grid;gap:12px;font-size:17px}
+.ofi-list li{display:flex;gap:12px;align-items:center}
+.ofi-list svg{color:var(--acc);flex:none}
+.pf-help{font-weight:400;color:var(--muted);font-size:12px}
+@media (max-width:900px){.ofi-grid{grid-template-columns:1fr}.tour{aspect-ratio:4/5;border-radius:18px}}

@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/pisos", label: "Comprar" },
   { href: "/vender", label: "Vender" },
   { href: "/quienes-somos", label: "Quiénes somos" },
+  { href: "/oficina", label: "Oficina 3D" },
   { href: "/contacto", label: "Contacto" },
 ];
 

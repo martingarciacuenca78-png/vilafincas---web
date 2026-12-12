@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isLoggedIn, supabaseAdmin } from "@/lib/admin";
-import { ESTADO_PISO_LABEL, PISO_COLS, precioTxt, type Piso } from "@/lib/pisos";
+import { ESTADO_PISO_LABEL, PISO_COLS_BASE, precioTxt, type Piso } from "@/lib/pisos";
 import PanelNav from "../PanelNav";
 
 export const metadata: Metadata = { title: "Pisos · Panel VILAFINCAS", robots: { index: false, follow: false } };
@@ -10,7 +10,7 @@ export const instant = false;
 
 export default async function PanelPisos() {
   if (!(await isLoggedIn())) redirect("/panel/entrar");
-  const { data, error } = await supabaseAdmin().from("pisos").select(PISO_COLS).order("created_at", { ascending: false }).limit(500);
+  const { data, error } = await supabaseAdmin().from("pisos").select(PISO_COLS_BASE).order("created_at", { ascending: false }).limit(500);
   const pisos = (data ?? []) as Piso[];
   return (
     <main className="panel">
