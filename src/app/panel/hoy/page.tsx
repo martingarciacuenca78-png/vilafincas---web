@@ -5,7 +5,11 @@ import { CITA_COLS, TAREA_COLS, avisoSQL, desdeAhora, hace, inicioDia, isoToMadr
 import PanelNav from "../PanelNav";
 import TareaList from "../TareaList";
 import CitaList from "../CitaList";
-import { TareaForm } from "../crm-ui";
+import { EnviarPiso, TareaForm } from "../crm-ui";
+import { textoWhatsApp, waLink } from "@/lib/cruce";
+import { cruces, pisosEnVenta } from "@/lib/cruce-data";
+import { siteUrl } from "@/lib/email";
+import { euros, telLocal } from "@/lib/crm";
 
 export const metadata: Metadata = { title: "Hoy · Panel VILAFINCAS", robots: { index: false, follow: false } };
 export const instant = false;
@@ -33,6 +37,10 @@ export default async function Hoy({ searchParams }: PageProps<"/panel/hoy">) {
     qc,
   ]);
   const citas = (citasRes.data ?? []) as Cita[];
+  // Pisos publicados en las últimas 2 semanas que encajan con compradores y aún no se les han enviado.
+  const hace14d = desdeAhora(-14 * 86_400_000);
+  const nuevos = (await pisosEnVenta(db)).filter((p) => p.publicado_at && p.publicado_at >= hace14d);
+  const nuevosCruces = nuevos.length ? (await cruces(db, { pisos: nuevos }).catch(() => [])).slice(0, 15) : [];
   const tareas = (tRes.data ?? []) as Tarea[];
   const ahora = desdeAhora(0);
   const vencidas = tareas.filter((t) => t.vence_at < ahora);
@@ -81,6 +89,27 @@ export default async function Hoy({ searchParams }: PageProps<"/panel/hoy">) {
       <TareaList tareas={deHoy} nombres={nombres} contactos={contactos} vacio="Nada más para hoy 🎉" />
       <h2 className="pf-h">Próximos 7 días</h2>
       <TareaList tareas={proximas} nombres={nombres} contactos={contactos} vacio="Sin tareas programadas." />
+
+      {nuevosCruces.length > 0 && (
+        <>
+          <h2 className="pf-h">Pisos nuevos para tus compradores <small className="pf-help">encajan con lo que buscan y aún no se los has enviado</small></h2>
+          <ul className="crm-matches">
+            {nuevosCruces.map(({ comprador: c, piso: p, e }) => {
+              const tel = telLocal(c.telefono);
+              return (
+                <li key={`${c.id}-${p.id}`}>
+                  <span className="crm-score big">{e.puntos}%</span>
+                  <div>
+                    <Link href={`/panel/contactos/${c.id}`}><b>{c.nombre}</b></Link> ← <Link href={`/panel/pisos/${p.id}`}>{p.titulo}</Link>
+                    <p className="crm-t-meta">{p.municipio} · {p.precio ? euros(p.precio) : "consultar"} · {e.motivos.join(" · ")}</p>
+                  </div>
+                  <EnviarPiso contactoId={c.id} pisoId={p.id} href={tel ? waLink(tel, textoWhatsApp(c.nombre, p, `${siteUrl()}/pisos/${p.slug}`)) : null} />
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
 
       {(frios.data ?? []).length > 0 && (
         <>

@@ -732,3 +732,31 @@ details p{margin:12px 0 0;color:var(--muted);font-size:17px}
 .panel{max-width:1240px}
 .panel-wide{max-width:1500px}
 @media (max-width:700px){.crm-kanban{grid-auto-columns:78vw}.crm-col{min-height:160px}}
+/* CRM fase 3: compradores, cruce y métricas */
+.crm-matches{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.crm-matches li{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;flex-wrap:wrap}
+.crm-matches li>div{flex:1 1 220px;min-width:0}
+.crm-matches img,.crm-noimg{width:72px;height:56px;object-fit:cover;border-radius:10px;background:var(--sand);display:grid;place-items:center;flex:none}
+.crm-matches a{color:inherit}
+.crm-score{display:inline-block;background:#e2f4ea;color:#1d6b40;font-weight:700;border-radius:999px;padding:1px 8px;font-size:12px}
+.crm-score.big{font-size:15px;padding:6px 10px;flex:none}
+.crm-enviar{display:flex;gap:8px;align-items:center;flex:none}
+.crm-enviar .btn{min-height:40px;padding:8px 14px;font-size:14px;box-shadow:none;background:#1f8f4e}
+.crm-rel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.crm-rel a{flex:1 1 160px}
+.crm-rel select{font:13px var(--sans);border:1px solid var(--line);border-radius:8px;padding:5px;background:var(--ivory)}
+.crm-rel form{margin:0}
+.crm-cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-bottom:16px}
+.crm-cols2 .crm-box{margin:0}
+.crm-bars{width:100%;border-collapse:collapse;margin:8px 0}
+.crm-bars th{text-align:left;font-weight:500;font-size:14px;padding:5px 10px 5px 0;white-space:nowrap;width:1%;color:var(--ink)}
+.crm-bars th a{color:inherit}
+.crm-bars td{padding:5px 0}
+.crm-bar{display:block;height:14px;min-width:2px;background:var(--acc);border-radius:0 4px 4px 0}
+.crm-bars tr:hover .crm-bar{background:#c95f2c}
+.crm-bar-n{width:1%;padding-left:10px !important;font-weight:700;font-size:14px;text-align:right;white-space:nowrap}
+.crm-table-wrap{overflow-x:auto}
+.crm-table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+.crm-table th,.crm-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.crm-table th:first-child,.crm-table tbody th{text-align:left}
+.crm-table thead th{color:var(--muted);font-weight:600;font-size:13px}

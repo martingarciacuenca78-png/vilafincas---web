@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { RELACIONES, type Relacion } from "@/lib/cruce";
+import { EXTRAS, TIPOS_PISO } from "@/lib/pisos";
 import { ESTADOS, hashPassword, requireSession, supabaseAdmin, verifyPassword } from "@/lib/admin";
 import {
   ESTADOS_CITA, RESULTADOS, TIPOS_ACT_MANUAL, TIPOS_CITA, TIPOS_CONTACTO, embudoDe, etapaLabel, etapasDe, isoToMadridLocal, logActividad,
@@ -367,4 +369,66 @@ export async function nuevoEnlaceCalendario() {
   if (!ses.usuarioId) return;
   await supabaseAdmin().from("usuarios").update({ cal_token: crypto.randomUUID() }).eq("id", ses.usuarioId);
   revalidatePath("/panel/agenda");
+}
+
+/* ================= Compradores: qué buscan y pisos ================= */
+
+export async function guardarBusqueda(_prev: Res, f: FormData): Promise<Res> {
+  await requireSession();
+  const id = uuid(f.get("id"));
+  if (!id) return { error: "Datos no válidos." };
+  const num = (k: string) => {
+    const n = parseInt(String(f.get(k) ?? "").replace(/[.\s€]/g, ""), 10);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const municipios = String(f.get("busca_municipios") ?? "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 20);
+  const tipos = f.getAll("busca_tipos").map(String).filter((t) => (TIPOS_PISO as readonly string[]).includes(t));
+  const extras = f.getAll("busca_extras").map(String).filter((x) => EXTRAS.some(([k]) => k === x));
+  const { error } = await supabaseAdmin().from("contactos").update({
+    busca_activa: f.get("busca_activa") === "on", busca_municipios: municipios, busca_tipos: tipos, busca_extras: extras,
+    busca_precio_min: num("busca_precio_min"), busca_precio_max: num("busca_precio_max"),
+    busca_habitaciones: num("busca_habitaciones"), busca_m2: num("busca_m2"), busca_notas: txt(f, "busca_notas", 2000),
+    updated_at: new Date().toISOString(),
+  }).eq("id", id);
+  if (error) {
+    console.error("[crm] guardar búsqueda", error.code, error.message);
+    return { error: "No se ha podido guardar. ¿Has ejecutado el SQL 0008_compradores_cruce.sql?" };
+  }
+  refreshContacto(id);
+  return { ok: "Guardado ✓ — mira abajo los pisos que le encajan" };
+}
+
+export async function relacionPiso(contactoId: string, pisoId: string, relacion: string, nota?: string): Promise<Res> {
+  const ses = await requireSession();
+  const contacto_id = uuid(contactoId), piso_id = uuid(pisoId);
+  if (!contacto_id || !piso_id || !(relacion in RELACIONES)) return { error: "Datos no válidos." };
+  const db = supabaseAdmin();
+  const { error } = await db.from("contacto_pisos").upsert(
+    { contacto_id, piso_id, relacion, nota: nota || null, updated_at: new Date().toISOString() }, { onConflict: "contacto_id,piso_id" },
+  );
+  if (error) return { error: "No se ha podido guardar. ¿Has ejecutado el SQL 0008?" };
+  const { data: p } = await db.from("pisos").select("titulo").eq("id", piso_id).single();
+  const texto: Record<Relacion, string> = {
+    propietario: "Es el propietario de", interesado: "Interesado en", enviado: "Piso enviado", visitado: "Ha visitado",
+    oferta: "Ha hecho una oferta por", descartado: "Descarta",
+  };
+  await logActividad(db, ses, {
+    contacto_id, piso_id, tipo: relacion === "enviado" ? "whatsapp" : "sistema", texto: `${texto[relacion as Relacion]}: ${p?.titulo ?? "piso"}`,
+  });
+  revalidatePath(`/panel/pisos/${piso_id}`);
+  revalidatePath("/panel/hoy");
+  refreshContacto(contacto_id);
+  return { ok: `${RELACIONES[relacion as Relacion]} ✓` };
+}
+
+export async function relacionPisoForm(f: FormData) {
+  await relacionPiso(String(f.get("contacto_id") ?? ""), String(f.get("piso_id") ?? ""), String(f.get("relacion") ?? ""));
+}
+
+export async function quitarRelacion(f: FormData) {
+  await requireSession();
+  const id = uuid(f.get("id"));
+  if (!id) return;
+  const { data } = await supabaseAdmin().from("contacto_pisos").delete().eq("id", id).select("contacto_id,piso_id").single();
+  if (data) { refreshContacto(data.contacto_id); revalidatePath(`/panel/pisos/${data.piso_id}`); }
 }
