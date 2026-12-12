@@ -54,6 +54,8 @@ export async function updateLead(_prev: string | null, form: FormData): Promise<
       contacto_id: antes.contacto_id, tipo: "sistema",
       texto: `Captación: ${ESTADO_LABEL[antes.estado as Estado] ?? antes.estado} → ${ESTADO_LABEL[estado as Estado]}`,
     });
+    // El embudo del contacto sigue al estado de captación.
+    await db.from("contactos").update({ etapa: estado, etapa_at: new Date().toISOString() }).eq("id", antes.contacto_id).eq("tipo", "propietario");
     // Ya no es "Nuevo": la tarea automática de llamarle queda hecha.
     if (antes.estado === "nuevo") {
       await db.from("tareas").update({ hecha_at: new Date().toISOString() })

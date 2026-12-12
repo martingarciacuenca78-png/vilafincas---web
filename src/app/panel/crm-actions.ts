@@ -2,8 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { hashPassword, requireSession, supabaseAdmin, verifyPassword } from "@/lib/admin";
-import { RESULTADOS, TIPOS_ACT_MANUAL, TIPOS_CONTACTO, isoToMadridLocal, logActividad, madridToISO, normTel } from "@/lib/crm";
+import { ESTADOS, hashPassword, requireSession, supabaseAdmin, verifyPassword } from "@/lib/admin";
+import {
+  ESTADOS_CITA, RESULTADOS, TIPOS_ACT_MANUAL, TIPOS_CITA, TIPOS_CONTACTO, embudoDe, etapaLabel, etapasDe, isoToMadridLocal, logActividad,
+  madridToISO, normTel, type TipoAct,
+} from "@/lib/crm";
 
 export type Res = { ok?: string; error?: string } | null;
 
@@ -29,6 +32,10 @@ function datosContacto(f: FormData) {
     asignado_a: uuid(f.get("asignado_a")),
     etiquetas,
     notas: txt(f, "notas", 5000),
+    valor_estimado: (() => {
+      const n = parseInt(String(f.get("valor_estimado") ?? "").replace(/[.\s€]/g, ""), 10);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    })(),
   };
 }
 
@@ -232,4 +239,132 @@ export async function cambiarMiPassword(_prev: Res, f: FormData): Promise<Res> {
   if (!data || !verifyPassword(actual, data.pass_hash)) return { error: "La contraseña actual no es correcta." };
   await db.from("usuarios").update({ pass_hash: hashPassword(nueva) }).eq("id", ses.usuarioId);
   return { ok: "Contraseña cambiada ✓" };
+}
+
+/* ================= Embudo ================= */
+
+export async function moverEtapa(contactoId: string, etapa: string): Promise<Res> {
+  const ses = await requireSession();
+  const id = uuid(contactoId);
+  if (!id) return { error: "Datos no válidos." };
+  const db = supabaseAdmin();
+  const { data: c } = await db.from("contactos").select("tipo,etapa,nombre").eq("id", id).single();
+  if (!c) return { error: "No existe." };
+  if (!etapasDe(embudoDe(c.tipo)).some((e) => e.id === etapa)) return { error: "Etapa no válida." };
+  if (c.etapa === etapa) return { ok: "" };
+  const { error } = await db.from("contactos").update({ etapa, etapa_at: new Date().toISOString() }).eq("id", id);
+  if (error) return { error: "No se ha podido mover. ¿Has ejecutado el SQL 0007?" };
+  await logActividad(db, ses, { contacto_id: id, tipo: "sistema", texto: `Embudo: ${etapaLabel(c.tipo, c.etapa)} → ${etapaLabel(c.tipo, etapa)}` });
+  // Propietarios: la petición de valoración sigue el mismo estado (lo usan los emails de seguimiento).
+  if (c.tipo === "propietario" && (ESTADOS as readonly string[]).includes(etapa)) {
+    await db.from("leads").update({ estado: etapa }).eq("contacto_id", id);
+  }
+  if (c.etapa === "nuevo") {
+    await db.from("tareas").update({ hecha_at: new Date().toISOString() })
+      .eq("contacto_id", id).eq("creado_por", "Automático").is("hecha_at", null);
+  }
+  revalidatePath("/panel/embudo");
+  revalidatePath("/panel");
+  refreshContacto(id);
+  return { ok: "Movido ✓" };
+}
+
+export async function cambiarEtapaForm(f: FormData) {
+  await moverEtapa(String(f.get("id") ?? ""), String(f.get("etapa") ?? ""));
+}
+
+/* ================= Agenda ================= */
+
+function refreshAgenda(contactoId?: string | null) {
+  revalidatePath("/panel/agenda");
+  revalidatePath("/panel/hoy");
+  if (contactoId) revalidatePath(`/panel/contactos/${contactoId}`);
+}
+
+export async function crearCita(_prev: Res, f: FormData): Promise<Res> {
+  const ses = await requireSession();
+  const tipo = String(f.get("tipo") ?? "visita");
+  const inicio = madridToISO(String(f.get("inicio") ?? ""));
+  const minutos = Math.min(Math.max(Number(f.get("duracion") ?? 30) || 30, 10), 600);
+  if (!inicio) return { error: "Elige día y hora." };
+  if (!(tipo in TIPOS_CITA)) return { error: "Tipo no válido." };
+  const db = supabaseAdmin();
+  const contacto_id = uuid(f.get("contacto_id"));
+  const piso_id = uuid(f.get("piso_id"));
+  let titulo = txt(f, "titulo", 200);
+  if (!titulo) {
+    // Título automático: "Visita · Ana López · Piso en el centro"
+    const [{ data: c }, { data: p }] = await Promise.all([
+      contacto_id ? db.from("contactos").select("nombre").eq("id", contacto_id).single() : Promise.resolve({ data: null }),
+      piso_id ? db.from("pisos").select("titulo").eq("id", piso_id).single() : Promise.resolve({ data: null }),
+    ]);
+    titulo = [TIPOS_CITA[tipo as keyof typeof TIPOS_CITA].label, c?.nombre, p?.titulo].filter(Boolean).join(" · ");
+  }
+  const usuario = String(f.get("usuario_id") ?? "");
+  const { error } = await db.from("citas").insert({
+    tipo, titulo, contacto_id, piso_id, inicio_at: inicio, fin_at: new Date(new Date(inicio).getTime() + minutos * 60000).toISOString(),
+    lugar: txt(f, "lugar", 200), notas: txt(f, "notas", 2000),
+    usuario_id: f.has("usuario_id") ? uuid(usuario) : ses.usuarioId, creado_por: ses.nombre,
+  });
+  if (error) {
+    console.error("[crm] crear cita", error.code, error.message);
+    return { error: "No se ha podido guardar. ¿Has ejecutado el SQL 0007_agenda_embudo.sql?" };
+  }
+  if (contacto_id) {
+    await logActividad(db, ses, { contacto_id, piso_id, tipo: "sistema", texto: `Cita programada: ${titulo} (${isoToMadridLocal(inicio).replace("T", " a las ")})` });
+  }
+  refreshAgenda(contacto_id);
+  return { ok: "Cita guardada ✓" };
+}
+
+export async function estadoCita(f: FormData) {
+  const ses = await requireSession();
+  const id = uuid(f.get("id"));
+  const estado = String(f.get("estado") ?? "");
+  if (!id || !(estado in ESTADOS_CITA)) return;
+  const db = supabaseAdmin();
+  const { data: c } = await db.from("citas").update({ estado }).eq("id", id).select("contacto_id,piso_id,tipo,titulo").single();
+  if (c?.contacto_id && estado !== "pendiente") {
+    const tipoAct: TipoAct = c.tipo === "visita" ? "visita" : c.tipo === "valoracion" || c.tipo === "captacion" ? "valoracion" : "reunion";
+    const comentario = txt(f, "comentario", 2000);
+    await logActividad(db, ses, {
+      contacto_id: c.contacto_id, piso_id: c.piso_id, tipo: estado === "hecha" ? tipoAct : "sistema",
+      resultado: estado === "hecha" ? null : ESTADOS_CITA[estado as keyof typeof ESTADOS_CITA],
+      texto: comentario ? `${c.titulo} — ${comentario}` : c.titulo,
+    });
+    // Tras una visita hecha, el comprador pasa a "Visita hecha" si aún estaba antes.
+    if (estado === "hecha" && c.tipo === "visita") {
+      const { data: k } = await db.from("contactos").select("tipo,etapa").eq("id", c.contacto_id).single();
+      if (k && k.tipo !== "propietario" && (k.etapa === "nuevo" || k.etapa === "contactado")) await moverEtapa(c.contacto_id, "visita");
+    }
+  }
+  refreshAgenda(c?.contacto_id);
+}
+
+export async function moverCita(f: FormData) {
+  await requireSession();
+  const id = uuid(f.get("id"));
+  const inicio = madridToISO(String(f.get("inicio") ?? ""));
+  if (!id || !inicio) return;
+  const db = supabaseAdmin();
+  const { data: c } = await db.from("citas").select("inicio_at,fin_at,contacto_id").eq("id", id).single();
+  if (!c) return;
+  const dur = new Date(c.fin_at).getTime() - new Date(c.inicio_at).getTime();
+  await db.from("citas").update({ inicio_at: inicio, fin_at: new Date(new Date(inicio).getTime() + dur).toISOString(), estado: "pendiente" }).eq("id", id);
+  refreshAgenda(c.contacto_id);
+}
+
+export async function borrarCita(f: FormData) {
+  await requireSession();
+  const id = uuid(f.get("id"));
+  if (!id) return;
+  const { data } = await supabaseAdmin().from("citas").delete().eq("id", id).select("contacto_id").single();
+  refreshAgenda(data?.contacto_id);
+}
+
+export async function nuevoEnlaceCalendario() {
+  const ses = await requireSession();
+  if (!ses.usuarioId) return;
+  await supabaseAdmin().from("usuarios").update({ cal_token: crypto.randomUUID() }).eq("id", ses.usuarioId);
+  revalidatePath("/panel/agenda");
 }

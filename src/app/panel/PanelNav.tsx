@@ -4,6 +4,8 @@ import { logout } from "./actions";
 
 const TABS = [
   { href: "/panel/hoy", label: "Hoy" },
+  { href: "/panel/agenda", label: "Agenda" },
+  { href: "/panel/embudo", label: "Embudo" },
   { href: "/panel/contactos", label: "Contactos" },
   { href: "/panel", label: "Propietarios" },
   { href: "/panel/mensajes", label: "Mensajes" },

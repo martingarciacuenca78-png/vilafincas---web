@@ -670,3 +670,65 @@ details p{margin:12px 0 0;color:var(--muted);font-size:17px}
   .crm-tareas li{flex-wrap:wrap}
   .crm-t-actions{width:100%;justify-content:flex-end}
 }
+/* CRM fase 2: agenda y embudo */
+.panel-wide{max-width:1500px}
+.crm-weeknav{display:flex;gap:14px}
+.crm-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.crm-week section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.crm-week section.hoy{border-color:var(--acc);box-shadow:0 0 0 2px #e2733d33}
+.crm-week h2{font:700 14px var(--sans);margin:0 0 2px;display:flex;justify-content:space-between}
+.crm-week h2 span{color:var(--muted);font-weight:500}
+.crm-wk-item{font-size:12.5px;line-height:1.3;text-decoration:none;color:inherit;background:var(--ivory);border-left:3px solid var(--acc);border-radius:6px;padding:5px 6px;overflow:hidden;text-overflow:ellipsis}
+.crm-wk-item.est-hecha{opacity:.55}.crm-wk-item.est-no_show{opacity:.55;text-decoration:line-through}
+.cita-visita{--c:#2856a3}.cita-valoracion,.cita-captacion{--c:#c79a1e}.cita-firma,.cita-notaria{--c:#2f9e63}.cita-reunion,.cita-otro{--c:#8a6bb0}
+.crm-wk-item{border-left-color:var(--c,var(--acc))}
+.crm-dia{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:10px}
+.crm-dia h3{font:700 15px var(--sans);margin:12px 0 0}
+.crm-citas{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.crm-citas>li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c,var(--acc));border-radius:14px;padding:10px 12px}
+.crm-citas>li.est-hecha,.crm-citas>li.est-cancelada,.crm-citas>li.est-no_show{opacity:.65}
+.crm-citas form{margin:0}
+.crm-cita-hora{display:grid;text-align:center;min-width:58px;font-size:12px;color:var(--muted)}
+.crm-cita-hora b{font:700 18px var(--display);color:var(--ink)}
+.crm-cita-actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:13px}
+.crm-cita-actions .panel-link{font-size:13px}
+.crm-cita-done{display:flex;gap:6px}
+.crm-cita-done input,.crm-mover input{font:14px var(--sans);border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--ivory);min-width:0}
+.crm-cita-done .btn,.crm-mover .btn{min-height:34px;padding:6px 12px;font-size:13px;box-shadow:none}
+.crm-mover summary{list-style:none;cursor:pointer}
+.crm-mover summary::-webkit-details-marker{display:none}
+.crm-mover form{display:flex;gap:6px;margin-top:6px}
+.crm-code{display:block;word-break:break-all;background:var(--ivory);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;margin-top:4px}
+.crm-etapa-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.crm-etapa{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.crm-etapa select{font:600 14px var(--sans);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:#fff;color:var(--ink)}
+.crm-card-val{font-weight:700;color:#1d6b40;font-size:14px}
+.crm-kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:12px;align-items:start}
+.crm-col{background:#ece6db;border-radius:16px;padding:10px;min-height:300px;display:flex;flex-direction:column;gap:8px;transition:background .15s}
+.crm-col.over{background:#fde9de;outline:2px dashed var(--acc)}
+.crm-col h2{font:700 15px var(--sans);margin:2px 4px 4px;display:flex;justify-content:space-between}
+.crm-col h2 b{color:var(--muted)}
+.crm-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px;cursor:grab;box-shadow:0 2px 6px #0000000d}
+.crm-card:active{cursor:grabbing}
+.crm-card a{text-decoration:none;color:inherit}
+.crm-card-meta{font-size:12px;color:var(--muted)}
+.crm-card .crm-li-tags i{font-style:normal;font-size:11px;background:var(--sand);border-radius:999px;padding:1px 7px}
+.crm-card select{font:12px var(--sans);border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--ivory);margin-top:4px}
+@media (max-width:900px){
+  .crm-week{grid-template-columns:1fr}
+  .crm-week section{min-height:0}
+  .crm-dia{grid-template-columns:1fr;gap:0}
+}
+.panel details{border-bottom:0;padding:0}
+.panel details p{font-size:inherit;color:inherit;margin:0}
+.panel .crm-det summary{font:600 15px var(--sans);display:flex;align-items:center;gap:8px;min-height:0;padding:6px 0}
+.panel .crm-det summary::after{content:"▾";font-size:16px;color:var(--muted);transform:none}
+.panel .crm-det[open] summary::after{transform:rotate(180deg)}
+.panel .crm-box.crm-det{padding:8px 18px}
+.panel .crm-box.crm-det summary .pf-h{margin:6px 0}
+.panel .crm-mover summary{font:500 13px var(--sans);min-height:0;display:inline}
+.panel .crm-mover summary::after{content:none}
+.panel-main a{padding:8px 13px;font-size:14.5px}
+.panel{max-width:1240px}
+.panel-wide{max-width:1500px}
+@media (max-width:700px){.crm-kanban{grid-auto-columns:78vw}.crm-col{min-height:160px}}
