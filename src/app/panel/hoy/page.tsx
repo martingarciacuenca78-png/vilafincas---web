@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession, supabaseAdmin } from "@/lib/admin";
-import { TAREA_COLS, avisoSQL, desdeAhora, hace, inicioDia, isoToMadridLocal, listUsuarios, type Tarea } from "@/lib/crm";
+import { CITA_COLS, TAREA_COLS, avisoSQL, desdeAhora, hace, inicioDia, isoToMadridLocal, listUsuarios, type Cita, type Tarea } from "@/lib/crm";
 import PanelNav from "../PanelNav";
 import TareaList from "../TareaList";
+import CitaList from "../CitaList";
 import { TareaForm } from "../crm-ui";
 
 export const metadata: Metadata = { title: "Hoy · Panel VILAFINCAS", robots: { index: false, follow: false } };
@@ -19,7 +20,9 @@ export default async function Hoy({ searchParams }: PageProps<"/panel/hoy">) {
   let q = db.from("tareas").select(TAREA_COLS).is("hecha_at", null).lt("vence_at", semana).order("vence_at").limit(300);
   if (!todos) q = q.or(`asignado_a.eq.${ses.usuarioId},asignado_a.is.null`);
   const hace14 = desdeAhora(-14 * 86_400_000);
-  const [tRes, usuarios, leadsNuevos, msgNuevos, frios, hechasHoy] = await Promise.all([
+  let qc = db.from("citas").select(CITA_COLS).gte("inicio_at", inicioDia(0)).lt("inicio_at", manana).neq("estado", "cancelada").order("inicio_at");
+  if (!todos) qc = qc.or(`usuario_id.eq.${ses.usuarioId},usuario_id.is.null`);
+  const [tRes, usuarios, leadsNuevos, msgNuevos, frios, hechasHoy, citasRes] = await Promise.all([
     q,
     listUsuarios(db),
     db.from("leads").select("id", { count: "exact", head: true }).eq("estado", "nuevo"),
@@ -27,7 +30,9 @@ export default async function Hoy({ searchParams }: PageProps<"/panel/hoy">) {
     db.from("contactos").select("id,nombre,tipo,ultima_actividad_at").lt("ultima_actividad_at", hace14)
       .in("tipo", ["propietario", "comprador", "inversor"]).order("ultima_actividad_at", { ascending: false }).limit(8),
     db.from("tareas").select("id", { count: "exact", head: true }).gte("hecha_at", inicioDia(0)),
+    qc,
   ]);
+  const citas = (citasRes.data ?? []) as Cita[];
   const tareas = (tRes.data ?? []) as Tarea[];
   const ahora = desdeAhora(0);
   const vencidas = tareas.filter((t) => t.vence_at < ahora);
@@ -35,7 +40,7 @@ export default async function Hoy({ searchParams }: PageProps<"/panel/hoy">) {
   const proximas = tareas.filter((t) => t.vence_at >= manana);
 
   // Nombres de los contactos de las tareas.
-  const ids = [...new Set(tareas.map((t) => t.contacto_id).filter(Boolean))] as string[];
+  const ids = [...new Set([...tareas, ...citas].map((t) => t.contacto_id).filter(Boolean))] as string[];
   const { data: cs } = ids.length ? await db.from("contactos").select("id,nombre").in("id", ids) : { data: [] };
   const contactos = Object.fromEntries((cs ?? []).map((c) => [c.id, c.nombre]));
   const nombres = Object.fromEntries(usuarios.map((u) => [u.id, u.nombre]));
@@ -50,7 +55,8 @@ export default async function Hoy({ searchParams }: PageProps<"/panel/hoy">) {
 
       <div className="crm-kpis">
         <div className={vencidas.length ? "bad" : ""}><b>{vencidas.length}</b><span>vencidas</span></div>
-        <div><b>{deHoy.length}</b><span>para hoy</span></div>
+        <div><b>{deHoy.length}</b><span>tareas para hoy</span></div>
+        <Link href="/panel/agenda"><b>{citas.filter((c) => c.estado === "pendiente").length}</b><span>citas hoy</span></Link>
         <Link href="/panel?estado=nuevo"><b>{leadsNuevos.count ?? 0}</b><span>propietarios sin llamar</span></Link>
         <Link href="/panel/mensajes?estado=nuevo"><b>{msgNuevos.count ?? 0}</b><span>mensajes sin responder</span></Link>
         <div className="good"><b>{hechasHoy.count ?? 0}</b><span>hechas hoy</span></div>
@@ -62,6 +68,8 @@ export default async function Hoy({ searchParams }: PageProps<"/panel/hoy">) {
           <Link href="/panel/hoy?ver=todos" className={todos ? "on" : ""}>Todo el equipo</Link>
         </nav>
       )}
+
+      {citas.length > 0 && (<><h2 className="pf-h">Citas de hoy</h2><CitaList citas={citas} nombres={nombres} contactos={contactos} conDia={false} /></>)}
 
       <section className="crm-box">
         <h2 className="pf-h">Nueva tarea</h2>

@@ -26,6 +26,7 @@ export type Usuario = { id: string; nombre: string; email: string; rol: "admin" 
 export type Contacto = {
   id: string; created_at: string; updated_at: string; nombre: string; telefono: string | null; email: string | null; tipo: TipoContacto;
   asignado_a: string | null; origen: string | null; etiquetas: string[]; notas: string | null; ultima_actividad_at: string;
+  etapa: string; valor_estimado: number | null; etapa_at: string;
 };
 export type Actividad = {
   id: string; created_at: string; contacto_id: string; piso_id: string | null; usuario_id: string | null; autor: string | null;
@@ -36,7 +37,7 @@ export type Tarea = {
   vence_at: string; prioridad: "normal" | "alta"; asignado_a: string | null; creado_por: string | null; hecha_at: string | null;
 };
 
-export const CONTACTO_COLS = "id,created_at,updated_at,nombre,telefono,email,tipo,asignado_a,origen,etiquetas,notas,ultima_actividad_at";
+export const CONTACTO_COLS = "id,created_at,updated_at,nombre,telefono,email,tipo,asignado_a,origen,etiquetas,notas,ultima_actividad_at,etapa,valor_estimado,etapa_at";
 export const TAREA_COLS = "id,created_at,contacto_id,piso_id,titulo,detalle,vence_at,prioridad,asignado_a,creado_por,hecha_at";
 
 export async function listUsuarios(db: SupabaseClient, soloActivos = true): Promise<Usuario[]> {
@@ -113,10 +114,74 @@ export const normTel = (t: string) => {
 /** Mensaje claro si falta ejecutar el SQL del CRM. */
 export const avisoSQL = (code?: string) =>
   code === "PGRST205" || code === "42P01" || code === "42703"
-    ? "Falta activar el CRM: ejecuta el SQL 0006_crm.sql en Supabase."
+    ? "Falta activar esta parte del CRM: ejecuta en Supabase los SQL pendientes (0006_crm.sql, 0007_agenda_embudo.sql)."
     : `No se han podido cargar los datos (${code ?? "error"}).`;
 
 /** Hora actual (fuera de los componentes, para que el linter de React no se queje en páginas que se generan en cada visita). */
 export const ahoraMs = () => Date.now();
 /** ISO de ahora + ms. */
 export const desdeAhora = (ms: number) => new Date(Date.now() + ms).toISOString();
+
+/* ---------- Embudo (kanban) ---------- */
+export const ETAPAS_CAPTACION = [
+  { id: "nuevo", label: "Nuevo" }, { id: "contactado", label: "Contactado" }, { id: "valoracion", label: "Valoración" },
+  { id: "exclusiva", label: "Exclusiva" }, { id: "descartado", label: "Descartado" },
+] as const;
+export const ETAPAS_VENTA = [
+  { id: "nuevo", label: "Nuevo" }, { id: "contactado", label: "Contactado" }, { id: "visita", label: "Visita hecha" },
+  { id: "oferta", label: "Oferta" }, { id: "arras", label: "Arras" }, { id: "cerrado", label: "Comprado" }, { id: "perdido", label: "Perdido" },
+] as const;
+export type Embudo = "captacion" | "venta";
+export const embudoDe = (tipo: string): Embudo => (tipo === "propietario" ? "captacion" : "venta");
+export const etapasDe = (e: Embudo) => (e === "captacion" ? ETAPAS_CAPTACION : ETAPAS_VENTA);
+export const etapaLabel = (tipo: string, etapa: string) =>
+  etapasDe(embudoDe(tipo)).find((x) => x.id === etapa)?.label ?? etapa;
+export const euros = (n: number | null | undefined) =>
+  n == null ? "" : new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+
+/* ---------- Agenda ---------- */
+export const TIPOS_CITA = {
+  visita: { label: "Visita", icon: "🏠" },
+  valoracion: { label: "Valoración", icon: "📐" },
+  captacion: { label: "Captación", icon: "✍️" },
+  firma: { label: "Firma / arras", icon: "🖊️" },
+  notaria: { label: "Notaría", icon: "⚖️" },
+  reunion: { label: "Reunión", icon: "🤝" },
+  otro: { label: "Otro", icon: "📌" },
+} as const;
+export type TipoCita = keyof typeof TIPOS_CITA;
+export const ESTADOS_CITA = { pendiente: "Pendiente", hecha: "Hecha", cancelada: "Cancelada", no_show: "No se presentó" } as const;
+export type EstadoCita = keyof typeof ESTADOS_CITA;
+export type Cita = {
+  id: string; created_at: string; contacto_id: string | null; piso_id: string | null; usuario_id: string | null; tipo: TipoCita;
+  titulo: string; inicio_at: string; fin_at: string; lugar: string | null; notas: string | null; estado: EstadoCita; creado_por: string | null;
+};
+export const CITA_COLS = "id,created_at,contacto_id,piso_id,usuario_id,tipo,titulo,inicio_at,fin_at,lugar,notas,estado,creado_por";
+export const horaMadrid = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+export const diaMadrid = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short", timeZone: TZ });
+
+/** Fecha "YYYY-MM-DD" de Madrid para un ISO. */
+export const diaLocal = (iso: string) => isoToMadridLocal(iso).slice(0, 10);
+/** Suma días a "YYYY-MM-DD". */
+export function sumaDias(dia: string, n: number): string {
+  const d = new Date(`${dia}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+/** Lunes de la semana de "YYYY-MM-DD". */
+export function lunesDe(dia: string): string {
+  const wd = new Date(`${dia}T12:00:00Z`).getUTCDay(); // 0 = domingo
+  return sumaDias(dia, wd === 0 ? -6 : 1 - wd);
+}
+
+/** Enlace para añadir una cita a Google Calendar. */
+export function googleCalUrl(c: Pick<Cita, "titulo" | "inicio_at" | "fin_at" | "lugar" | "notas">): string {
+  const f = icsFecha;
+  const p = new URLSearchParams({ action: "TEMPLATE", text: c.titulo, dates: `${f(c.inicio_at)}/${f(c.fin_at)}` });
+  if (c.lugar) p.set("location", c.lugar);
+  if (c.notas) p.set("details", c.notas);
+  return `https://calendar.google.com/calendar/render?${p}`;
+}
+
+/** ISO (con cualquier zona) → "20261213T090000Z" para calendarios. */
+export const icsFecha = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
