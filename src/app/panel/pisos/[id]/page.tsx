@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { isLoggedIn, supabaseAdmin } from "@/lib/admin";
-import { PISO_COLS, type Piso } from "@/lib/pisos";
+import { type Piso } from "@/lib/pisos";
 import PanelNav from "../../PanelNav";
 import FotosManager from "../FotosManager";
 import PisoForm from "../PisoForm";
@@ -17,9 +17,10 @@ export default async function EditarPiso({ params, searchParams }: PageProps<"/p
   const { id } = await params;
   const nuevo = (await searchParams).nuevo === "1";
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data } = await supabaseAdmin().from("pisos").select(PISO_COLS).eq("id", id).maybeSingle();
+  const { data } = await supabaseAdmin().from("pisos").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const p = data as Piso;
+  const sinColumnaTour = !("tour_url" in data);
   const visible = p.estado === "publicado" || p.estado === "reservado";
   return (
     <main className="panel">
@@ -29,6 +30,7 @@ export default async function EditarPiso({ params, searchParams }: PageProps<"/p
       {nuevo && <p className="pf-ok">Piso creado ✓ Ahora sube las fotos. Cuando esté listo, cambia el estado a «Publicado» y guarda.</p>}
       <FotosManager id={p.id} fotos={p.fotos} />
       <h2 className="pf-h">Datos del piso</h2>
+      {sinColumnaTour && <p className="panel-error">Para poder guardar el <b>tour 3D</b>, ejecuta una vez el SQL <b>0005_tour_3d.sql</b> en Supabase (SQL Editor).</p>}
       <PisoForm p={p} />
       <form action={deletePiso} className="pf-delete">
         <input type="hidden" name="id" value={p.id} />

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { isLoggedIn, supabaseAdmin } from "@/lib/admin";
 import { ESTADOS_PISO, EXTRAS, TIPOS_PISO, slugify } from "@/lib/pisos";
+import { limpiarTourUrl } from "@/lib/tour";
 
 const BUCKET = "pisos";
 
@@ -43,15 +44,24 @@ export async function savePiso(_prev: SaveResult, f: FormData): Promise<SaveResu
     destacado: f.get("destacado") === "on", updated_at: new Date().toISOString(),
   };
   for (const [k] of EXTRAS) row[k] = f.get(k) === "on";
+  const tourRaw = String(f.get("tour_url") ?? "").trim();
+  const tour = limpiarTourUrl(tourRaw.slice(0, 2000));
+  if (tourRaw && !tour) return { error: "El enlace del tour 3D no es válido: tiene que empezar por https://" };
+  row.tour_url = tour;
   const db = supabaseAdmin();
+  // 42703 = aún no existe la columna tour_url (falta el SQL 0005): guardamos el resto igualmente.
+  let avisoTour = "";
+  const sinTour = () => { delete row.tour_url; if (tour) avisoTour = " (el tour 3D no se ha guardado: ejecuta el SQL 0005_tour_3d.sql en Supabase)"; };
   if (id) {
-    const { error } = await db.from("pisos").update(row).eq("id", id);
+    let { error } = await db.from("pisos").update(row).eq("id", id);
+    if (error?.code === "42703") { sinTour(); ({ error } = await db.from("pisos").update(row).eq("id", id)); }
     if (error) { console.error("[pisos] update", error.code, error.message); return { error: `No se ha podido guardar (${error.code}).` }; }
     refresh(id);
-    return { ok: "Guardado ✓" };
+    return avisoTour ? { error: `Guardado${avisoTour}` } : { ok: "Guardado ✓" };
   }
   row.slug = `${slugify(`${titulo} ${municipio}`)}-${Math.random().toString(36).slice(2, 6)}`;
-  const { data, error } = await db.from("pisos").insert(row).select("id").single();
+  let { data, error } = await db.from("pisos").insert(row).select("id").single();
+  if (error?.code === "42703") { sinTour(); ({ data, error } = await db.from("pisos").insert(row).select("id").single()); }
   if (error || !data) { console.error("[pisos] insert", error?.code, error?.message); return { error: `No se ha podido crear (${error?.code ?? "?"}). ¿Has ejecutado el SQL de pisos en Supabase?` }; }
   refresh();
   redirect(`/panel/pisos/${data.id}?nuevo=1`);

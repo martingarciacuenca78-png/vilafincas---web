@@ -14,6 +14,7 @@ const P: Record<string, string> = {
   home: "M3 11 12 4l9 7M5 10v10h14V10",
   shield: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Zm-3 9 2 2 4-4",
   chat: "M4 5h16v11H8l-4 4V5Z",
+  cube: "M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 0v9m0 0 8-4.5M12 12l-8-4.5M12 12v9",
   energy: "M13 2 4 14h7l-1 8 9-12h-7l1-8Z",
 };
 export default function Icon({ name, size = 20 }: { name: keyof typeof P | string; size?: number }) {

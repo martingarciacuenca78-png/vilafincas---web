@@ -28,6 +28,10 @@ export default function PisoForm({ p }: { p?: Piso }) {
         <label>Planta<input name="planta" defaultValue={p?.planta ?? ""} placeholder="3.ª, Ático, Bajos…" /></label>
         <label>Cert. energético<input name="cert_energetico" defaultValue={p?.cert_energetico ?? ""} placeholder="E, En trámite…" /></label>
         <label>Referencia<input name="ref" defaultValue={p?.ref ?? ""} placeholder="VF-101" /></label>
+        <label className="span3">Tour 3D / visita virtual (opcional)
+          <input name="tour_url" defaultValue={p?.tour_url ?? ""} placeholder="Pega el enlace de Matterport, Kuula, CloudPano… o de una foto 360 (.jpg)" />
+          <small className="pf-help">Puedes pegar el enlace o el código &lt;iframe&gt; completo. Déjalo vacío si el piso no tiene tour.</small>
+        </label>
         <label className="span3">Descripción
           <textarea name="descripcion" rows={8} defaultValue={p?.descripcion ?? ""} placeholder="Deja una línea en blanco entre párrafos." />
         </label>
