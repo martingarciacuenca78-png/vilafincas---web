@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { isLoggedIn, supabaseAdmin } from "@/lib/admin";
+import { requireSession, supabaseAdmin } from "@/lib/admin";
 import { ESTADOS_MSG, ESTADO_MSG_LABEL, MOTIVOS, type EstadoMsg, type Motivo } from "@/lib/mensaje";
 import PanelNav from "../PanelNav";
 import MensajeEditor from "./MensajeEditor";
@@ -11,16 +10,16 @@ export const instant = false;
 
 type Row = {
   id: string; created_at: string; nombre: string; telefono: string; email: string; mensaje: string | null; motivo: Motivo;
-  piso_id: string | null; piso_titulo: string | null; estado: EstadoMsg; notas: string | null;
+  piso_id: string | null; piso_titulo: string | null; estado: EstadoMsg; notas: string | null; contacto_id?: string | null;
 };
 const fecha = new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" });
 
 export default async function Mensajes({ searchParams }: PageProps<"/panel/mensajes">) {
-  if (!(await isLoggedIn())) redirect("/panel/entrar");
+  await requireSession();
   const sp = await searchParams;
   const filtro = typeof sp.estado === "string" && (ESTADOS_MSG as readonly string[]).includes(sp.estado) ? (sp.estado as EstadoMsg) : null;
   const { data, error } = await supabaseAdmin().from("mensajes")
-    .select("id,created_at,nombre,telefono,email,mensaje,motivo,piso_id,piso_titulo,estado,notas")
+    .select("*")
     .order("created_at", { ascending: false }).limit(500);
   const all = (data ?? []) as Row[];
   const rows = filtro ? all.filter((r) => r.estado === filtro) : all;
@@ -51,6 +50,7 @@ export default async function Mensajes({ searchParams }: PageProps<"/panel/mensa
                 <a href={`tel:+34${tel}`}>📞 {tel}</a>
                 <a href={`https://wa.me/34${tel}`} target="_blank" rel="noreferrer">WhatsApp</a>
                 <a href={`mailto:${r.email}`}>✉️ {r.email}</a>
+                {r.contacto_id && <Link href={`/panel/contactos/${r.contacto_id}`}>📇 Ficha e historial →</Link>}
               </div>
               {r.piso_titulo && <p className="msg-piso">🏠 {r.piso_id ? <Link href={`/panel/pisos/${r.piso_id}`}>{r.piso_titulo}</Link> : r.piso_titulo}</p>}
               {r.mensaje && <p className="msg-text">{r.mensaje}</p>}

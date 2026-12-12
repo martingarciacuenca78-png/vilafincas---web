@@ -1,0 +1,235 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { hashPassword, requireSession, supabaseAdmin, verifyPassword } from "@/lib/admin";
+import { RESULTADOS, TIPOS_ACT_MANUAL, TIPOS_CONTACTO, isoToMadridLocal, logActividad, madridToISO, normTel } from "@/lib/crm";
+
+export type Res = { ok?: string; error?: string } | null;
+
+const txt = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max) || null;
+const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
+
+function refreshContacto(id?: string | null) {
+  revalidatePath("/panel/hoy");
+  revalidatePath("/panel/contactos");
+  if (id) revalidatePath(`/panel/contactos/${id}`);
+}
+
+/* ================= Contactos ================= */
+
+function datosContacto(f: FormData) {
+  const tipo = String(f.get("tipo") ?? "");
+  const etiquetas = String(f.get("etiquetas") ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 15);
+  return {
+    nombre: txt(f, "nombre", 120),
+    telefono: normTel(String(f.get("telefono") ?? "")),
+    email: txt(f, "email", 200)?.toLowerCase() ?? null,
+    tipo: tipo in TIPOS_CONTACTO ? tipo : "otro",
+    asignado_a: uuid(f.get("asignado_a")),
+    etiquetas,
+    notas: txt(f, "notas", 5000),
+  };
+}
+
+export async function crearContacto(_prev: Res, f: FormData): Promise<Res> {
+  const ses = await requireSession();
+  const d = datosContacto(f);
+  if (!d.nombre) return { error: "Escribe el nombre." };
+  if (!d.telefono && !d.email) return { error: "Pon al menos un teléfono o un email." };
+  if (d.email && !/^[^\s,()]+@[^\s,()]+\.[^\s,()]+$/.test(d.email)) return { error: "El email no es válido." };
+  if (d.telefono && !/^\+?\d{6,15}$/.test(d.telefono)) return { error: "El teléfono no es válido." };
+  const db = supabaseAdmin();
+  // Evitar duplicados: si ya existe alguien con ese teléfono o email, abrimos su ficha.
+  const filtros = [d.telefono && `telefono.eq.${d.telefono}`, d.email && `email.ilike.${d.email}`].filter(Boolean).join(",");
+  const { data: dup } = await db.from("contactos").select("id,nombre").or(filtros).limit(1).maybeSingle();
+  if (dup) return { error: `Ya existe: ${dup.nombre}. Búscalo en Contactos.` };
+  const { data, error } = await db.from("contactos")
+    .insert({ ...d, asignado_a: d.asignado_a ?? ses.usuarioId, origen: txt(f, "origen", 60) ?? "manual" })
+    .select("id").single();
+  if (error) {
+    console.error("[crm] crear contacto", error.code, error.message);
+    return { error: "No se ha podido guardar." };
+  }
+  await logActividad(db, ses, { contacto_id: data.id, tipo: "sistema", texto: `Ficha creada por ${ses.nombre}` });
+  refreshContacto();
+  redirect(`/panel/contactos/${data.id}`);
+}
+
+export async function actualizarContacto(_prev: Res, f: FormData): Promise<Res> {
+  const ses = await requireSession();
+  const id = uuid(f.get("id"));
+  const d = datosContacto(f);
+  if (!id || !d.nombre) return { error: "Escribe el nombre." };
+  const db = supabaseAdmin();
+  const { data: antes } = await db.from("contactos").select("asignado_a,tipo").eq("id", id).single();
+  const { error } = await db.from("contactos").update({ ...d, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) return { error: "No se ha podido guardar." };
+  if (antes && antes.asignado_a !== d.asignado_a) {
+    const { data: u } = d.asignado_a ? await db.from("usuarios").select("nombre").eq("id", d.asignado_a).single() : { data: null };
+    await logActividad(db, ses, { contacto_id: id, tipo: "sistema", texto: u ? `Asignado a ${u.nombre}` : "Sin asignar" });
+  }
+  refreshContacto(id);
+  return { ok: "Guardado ✓" };
+}
+
+export async function borrarContacto(f: FormData) {
+  const ses = await requireSession();
+  const id = uuid(f.get("id"));
+  if (!id || ses.rol !== "admin") return;
+  await supabaseAdmin().from("contactos").delete().eq("id", id);
+  refreshContacto();
+  redirect("/panel/contactos");
+}
+
+/* ================= Historial ================= */
+
+export async function registrarActividad(_prev: Res, f: FormData): Promise<Res> {
+  const ses = await requireSession();
+  const contacto_id = uuid(f.get("contacto_id"));
+  const tipo = String(f.get("tipo") ?? "");
+  const resultado = String(f.get("resultado") ?? "");
+  const texto = txt(f, "texto", 5000);
+  if (!contacto_id || !(TIPOS_ACT_MANUAL as readonly string[]).includes(tipo)) return { error: "Datos no válidos." };
+  if (!texto && !resultado) return { error: "Escribe qué ha pasado o elige un resultado." };
+  const db = supabaseAdmin();
+  const ok = await logActividad(db, ses, {
+    contacto_id, tipo: tipo as (typeof TIPOS_ACT_MANUAL)[number], texto,
+    resultado: (RESULTADOS as readonly string[]).includes(resultado) ? resultado : null, piso_id: uuid(f.get("piso_id")),
+  });
+  if (!ok) return { error: "No se ha podido guardar. ¿Has ejecutado el SQL 0006_crm.sql?" };
+
+  // Recordatorio de seguimiento opcional ("volver a llamar en 2 días").
+  const dias = Number(f.get("seguimiento") ?? 0);
+  if (dias > 0 && dias <= 90) {
+    // Ese día a las 10:00 (hora de Madrid).
+    const vence = new Date(madridToISO(`${isoToMadridLocal(new Date(Date.now() + dias * 86_400_000).toISOString()).slice(0, 10)}T10:00`)!);
+    const { data: c } = await db.from("contactos").select("nombre,asignado_a").eq("id", contacto_id).single();
+    await db.from("tareas").insert({
+      contacto_id, titulo: `Seguimiento: ${c?.nombre ?? "contacto"}`, detalle: texto, vence_at: vence.toISOString(),
+      asignado_a: c?.asignado_a ?? ses.usuarioId, creado_por: ses.nombre,
+    });
+  }
+  refreshContacto(contacto_id);
+  return { ok: dias > 0 ? "Apuntado ✓ y recordatorio creado" : "Apuntado ✓" };
+}
+
+export async function borrarActividad(f: FormData) {
+  const ses = await requireSession();
+  const id = uuid(f.get("id"));
+  if (!id) return;
+  const db = supabaseAdmin();
+  const { data } = await db.from("actividades").select("contacto_id,usuario_id,tipo").eq("id", id).single();
+  // Cada uno puede borrar lo suyo; el administrador, cualquier cosa.
+  if (!data || data.tipo === "sistema" || (ses.rol !== "admin" && data.usuario_id !== ses.usuarioId)) return;
+  await db.from("actividades").delete().eq("id", id);
+  refreshContacto(data.contacto_id);
+}
+
+/* ================= Tareas ================= */
+
+export async function crearTarea(_prev: Res, f: FormData): Promise<Res> {
+  const ses = await requireSession();
+  const titulo = txt(f, "titulo", 200);
+  const vence = madridToISO(String(f.get("vence") ?? ""));
+  if (!titulo) return { error: "Escribe la tarea." };
+  if (!vence) return { error: "Elige fecha y hora." };
+  const contacto_id = uuid(f.get("contacto_id"));
+  const asignado = String(f.get("asignado_a") ?? "");
+  const { error } = await supabaseAdmin().from("tareas").insert({
+    titulo, vence_at: vence, contacto_id, piso_id: uuid(f.get("piso_id")), detalle: txt(f, "detalle", 2000),
+    prioridad: f.get("prioridad") === "alta" ? "alta" : "normal",
+    asignado_a: f.has("asignado_a") ? uuid(asignado) : ses.usuarioId, creado_por: ses.nombre,
+  });
+  if (error) {
+    console.error("[crm] crear tarea", error.code, error.message);
+    return { error: "No se ha podido guardar. ¿Has ejecutado el SQL 0006_crm.sql?" };
+  }
+  refreshContacto(contacto_id);
+  return { ok: "Tarea creada ✓" };
+}
+
+export async function completarTarea(f: FormData) {
+  const ses = await requireSession();
+  const id = uuid(f.get("id"));
+  if (!id) return;
+  const db = supabaseAdmin();
+  const hecha = f.get("deshacer") ? null : new Date().toISOString();
+  const { data } = await db.from("tareas").update({ hecha_at: hecha }).eq("id", id).select("contacto_id,titulo").single();
+  if (data?.contacto_id && hecha) await logActividad(db, ses, { contacto_id: data.contacto_id, tipo: "sistema", texto: `Tarea hecha: ${data.titulo}` });
+  refreshContacto(data?.contacto_id);
+}
+
+export async function posponerTarea(f: FormData) {
+  await requireSession();
+  const id = uuid(f.get("id"));
+  const dias = Math.min(Math.max(Number(f.get("dias") ?? 1), 0), 30);
+  if (!id) return;
+  const db = supabaseAdmin();
+  const { data } = await db.from("tareas").select("vence_at,contacto_id").eq("id", id).single();
+  if (!data) return;
+  // Desde ahora si ya estaba vencida; si no, desde su fecha.
+  const base = Math.max(Date.now(), new Date(data.vence_at).getTime());
+  await db.from("tareas").update({ vence_at: new Date(base + dias * 86_400_000).toISOString() }).eq("id", id);
+  refreshContacto(data.contacto_id);
+}
+
+export async function borrarTarea(f: FormData) {
+  await requireSession();
+  const id = uuid(f.get("id"));
+  if (!id) return;
+  const { data } = await supabaseAdmin().from("tareas").delete().eq("id", id).select("contacto_id").single();
+  refreshContacto(data?.contacto_id);
+}
+
+/* ================= Equipo ================= */
+
+export async function crearUsuario(_prev: Res, f: FormData): Promise<Res> {
+  const ses = await requireSession();
+  if (ses.rol !== "admin") return { error: "Solo un administrador puede añadir personas." };
+  const nombre = txt(f, "nombre", 80);
+  const email = txt(f, "email", 200)?.toLowerCase();
+  const pw = String(f.get("password") ?? "");
+  if (!nombre || !email || !/^\S+@\S+\.\S+$/.test(email)) return { error: "Escribe nombre y email." };
+  if (pw.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
+  const { error } = await supabaseAdmin().from("usuarios").insert({
+    nombre, email, pass_hash: hashPassword(pw), rol: f.get("rol") === "admin" ? "admin" : "agente",
+  });
+  if (error) return { error: error.code === "23505" ? "Ya hay una persona con ese email." : "No se ha podido guardar. ¿Has ejecutado el SQL 0006_crm.sql?" };
+  revalidatePath("/panel/equipo");
+  return { ok: `${nombre} ya puede entrar con su email y esa contraseña ✓` };
+}
+
+export async function editarUsuario(_prev: Res, f: FormData): Promise<Res> {
+  const ses = await requireSession();
+  if (ses.rol !== "admin") return { error: "Solo un administrador." };
+  const id = uuid(f.get("id"));
+  if (!id) return { error: "Datos no válidos." };
+  const cambios: Record<string, unknown> = {
+    rol: f.get("rol") === "admin" ? "admin" : "agente",
+    activo: f.get("activo") === "on",
+  };
+  const pw = String(f.get("password") ?? "");
+  if (pw) {
+    if (pw.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
+    cambios.pass_hash = hashPassword(pw);
+  }
+  if (id === ses.usuarioId && (!cambios.activo || cambios.rol !== "admin")) return { error: "No puedes quitarte a ti mismo el acceso de administrador." };
+  const { error } = await supabaseAdmin().from("usuarios").update(cambios).eq("id", id);
+  if (error) return { error: "No se ha podido guardar." };
+  revalidatePath("/panel/equipo");
+  return { ok: pw ? "Guardado ✓ (contraseña cambiada)" : "Guardado ✓" };
+}
+
+export async function cambiarMiPassword(_prev: Res, f: FormData): Promise<Res> {
+  const ses = await requireSession();
+  if (!ses.usuarioId) return { error: "La contraseña general se cambia en Vercel (ADMIN_PASSWORD)." };
+  const actual = String(f.get("actual") ?? "");
+  const nueva = String(f.get("nueva") ?? "");
+  if (nueva.length < 8) return { error: "La nueva contraseña debe tener al menos 8 caracteres." };
+  const db = supabaseAdmin();
+  const { data } = await db.from("usuarios").select("pass_hash").eq("id", ses.usuarioId).single();
+  if (!data || !verifyPassword(actual, data.pass_hash)) return { error: "La contraseña actual no es correcta." };
+  await db.from("usuarios").update({ pass_hash: hashPassword(nueva) }).eq("id", ses.usuarioId);
+  return { ok: "Contraseña cambiada ✓" };
+}

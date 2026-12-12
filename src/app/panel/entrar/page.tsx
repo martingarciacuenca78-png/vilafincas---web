@@ -8,7 +8,7 @@ export default function Entrar() {
     <main className="panel-login">
       <div className="panel-card">
         <p className="brand">VILA<span>FINCAS</span></p>
-        <h1>Panel de contactos</h1>
+        <h1>CRM del equipo</h1>
         <LoginForm />
       </div>
     </main>
