@@ -13,6 +13,9 @@ import { compradoresBuscando } from "@/lib/cruce-data";
 import { siteUrl } from "@/lib/email";
 import { euros, telLocal } from "@/lib/crm";
 import { EnviarPiso, RelacionSelect } from "../../crm-ui";
+import DocList from "../../DocList";
+import { DocumentoForm } from "../../extras-ui";
+import type { Documento } from "@/lib/extras";
 
 export const metadata: Metadata = { title: "Editar piso · Panel VILAFINCAS", robots: { index: false, follow: false } };
 export const instant = false;
@@ -35,6 +38,7 @@ export default async function EditarPiso({ params, searchParams }: PageProps<"/p
   const { data: cs } = ids.length ? await db.from("contactos").select("id,nombre,telefono").in("id", ids) : { data: [] };
   const cmap = new Map((cs ?? []).map((c) => [c.id, c]));
   const ya = new Set(ids);
+  const docsRes = await db.from("documentos").select("id,created_at,nombre,tipo,tamano,subido_por").eq("piso_id", id).order("created_at", { ascending: false });
   const encajan = relError ? [] : (await compradoresBuscando(db))
     .filter((c) => !ya.has(c.id)).map((c) => ({ c, e: encaje(data as PisoCruce, c) })).filter((x) => x.e.encaja)
     .sort((a, b) => b.e.puntos - a.e.puntos).slice(0, 30);
@@ -75,6 +79,13 @@ export default async function EditarPiso({ params, searchParams }: PageProps<"/p
               );
             })}
           </ul>
+        </section>
+      )}
+      {!docsRes.error && (
+        <section className="crm-box">
+          <h2 className="pf-h">Documentos del piso <small className="pf-help">nota simple, certificado energético, encargo… (privados)</small></h2>
+          <DocList docs={(docsRes.data ?? []) as Documento[]} />
+          <DocumentoForm pisoId={id} />
         </section>
       )}
       <h2 className="pf-h">Datos del piso</h2>

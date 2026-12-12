@@ -15,6 +15,7 @@ export default async function Equipo() {
     <main className="panel">
       <PanelNav active="/panel/equipo" />
       <h1>Equipo</h1>
+      <p><a href="/panel/plantillas" className="panel-link">✉️ Plantillas de mensajes (WhatsApp y email) →</a></p>
       {error && <p className="panel-error">{avisoSQL(error.code)}</p>}
 
       {ses.rol === "admin" ? (

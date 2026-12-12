@@ -17,6 +17,9 @@ import { pisosEnVenta } from "@/lib/cruce-data";
 import { siteUrl } from "@/lib/email";
 import { ZONAS } from "@/lib/site";
 import { quitarRelacion } from "../../crm-actions";
+import DocList from "../../DocList";
+import { DocumentoForm, EnviarPlantilla } from "../../extras-ui";
+import type { Documento, Plantilla } from "@/lib/extras";
 import { borrarActividad, borrarContacto } from "../../crm-actions";
 
 export const metadata: Metadata = { title: "Ficha · Panel VILAFINCAS", robots: { index: false, follow: false } };
@@ -34,7 +37,7 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
   if (!c) notFound();
   const contacto = c as Contacto;
 
-  const [acts, tareas, leads, msgs, usuarios, pisos, citasRes, buscaRes, relRes, enVenta] = await Promise.all([
+  const [acts, tareas, leads, msgs, usuarios, pisos, citasRes, buscaRes, relRes, enVenta, plantRes, docsRes] = await Promise.all([
     db.from("actividades").select("*").eq("contacto_id", id).order("created_at", { ascending: false }).limit(300),
     db.from("tareas").select(TAREA_COLS).eq("contacto_id", id).order("vence_at").limit(200),
     db.from("leads").select("id,created_at,tipo,municipio,cp,plazo,anunciada,puntuacion,estado,notas").eq("contacto_id", id).order("created_at", { ascending: false }),
@@ -45,6 +48,8 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
     db.from("contactos").select(BUSCA_COLS).eq("id", id).single(),
     db.from("contacto_pisos").select("id,piso_id,relacion,updated_at").eq("contacto_id", id).order("updated_at", { ascending: false }),
     pisosEnVenta(db),
+    db.from("plantillas").select("*").order("orden").order("nombre"),
+    db.from("documentos").select("id,created_at,nombre,tipo,tamano,subido_por").eq("contacto_id", id).order("created_at", { ascending: false }),
   ]);
   const busqueda = buscaRes.error ? null : (buscaRes.data as Busqueda);
   const relaciones = (relRes.data ?? []) as { id: string; piso_id: string; relacion: Relacion; updated_at: string }[];
@@ -106,6 +111,20 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
             <h2 className="pf-h">Apuntar</h2>
             <ActividadForm contactoId={id} pisos={listaPisos} />
           </div>
+
+          {!plantRes.error && (
+            <details className="crm-box crm-det">
+              <summary><h2 className="pf-h">Enviar mensaje con plantilla</h2></summary>
+              <EnviarPlantilla contactoId={id} plantillas={(plantRes.data ?? []) as Plantilla[]} telefono={contacto.telefono} email={contacto.email}
+                vars={{
+                  nombre: contacto.nombre.split(" ")[0], agente: ses.usuarioId ? ses.nombre.split(" ")[0] : "",
+                  fecha: proximas[0] ? fechaHora.format(new Date(proximas[0].inicio_at)) : "",
+                  piso: proximas[0]?.piso_id ? tituloPiso[proximas[0].piso_id] ?? "" : "",
+                }}
+                pisos={enVenta.map((p) => ({ id: p.id, titulo: p.titulo, precio: p.precio ? euros(p.precio) : "precio a consultar", enlace: `${siteUrl()}/pisos/${p.slug}` }))} />
+              <p className="pf-help"><a href="/panel/plantillas">Editar plantillas</a></p>
+            </details>
+          )}
 
           {esComprador && busqueda && (
             <div className="crm-box">
@@ -183,6 +202,14 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
                 ))}
               </ul>
               <VincularPiso contactoId={id} pisos={listaPisos.filter((p) => !relDe.has(p.id))} porDefecto={esComprador ? "interesado" : "propietario"} />
+            </div>
+          )}
+
+          {!docsRes.error && (
+            <div className="crm-box">
+              <h2 className="pf-h">Documentos</h2>
+              <DocList docs={(docsRes.data ?? []) as Documento[]} />
+              <DocumentoForm contactoId={id} />
             </div>
           )}
 

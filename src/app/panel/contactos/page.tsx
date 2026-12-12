@@ -44,7 +44,11 @@ export default async function Contactos({ searchParams }: PageProps<"/panel/cont
       <PanelNav active="/panel/contactos" />
       <div className="crm-head">
         <h1>Contactos <small>· {count ?? 0}</small></h1>
-        <Link href="/panel/contactos/nuevo" className="btn">+ Nuevo contacto</Link>
+        <span className="crm-head-actions">
+          <Link href="/panel/contactos/importar" className="panel-link">Importar</Link>
+          <a href="/panel/contactos/exportar" className="panel-link" download>Descargar Excel (CSV)</a>
+          <Link href="/panel/contactos/nuevo" className="btn">+ Nuevo contacto</Link>
+        </span>
       </div>
 
       <form className="crm-search" action="/panel/contactos">
