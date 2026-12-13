@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession, supabaseAdmin } from "@/lib/admin";
-import { avisoSQL, hace } from "@/lib/crm";
+import { ahoraMs, avisoSQL, hace } from "@/lib/crm";
 import { siteUrl } from "@/lib/email";
 import { ESTADOS_RADAR, scriptGmail, type EstadoRadar } from "@/lib/radar";
 import PanelNav from "../PanelNav";
@@ -35,7 +35,7 @@ export default async function Radar({ searchParams }: PageProps<"/panel/radar">)
   const anuncios = (data ?? []) as Anuncio[];
   const emails = (logs ?? []) as EmailLog[];
   const munis = [...new Set(anuncios.map((a) => a.municipio).filter(Boolean))] as string[];
-  const ahora = Date.now();
+  const ahora = ahoraMs();
   const admin = ses.rol === "admin";
   const secreto = process.env.CRON_SECRET ?? "";
 
