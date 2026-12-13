@@ -33,7 +33,7 @@ export default function SiteNav() {
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} aria-current={path.startsWith(l.href) ? "page" : undefined}>{l.label}</Link>
         ))}
-        <Link href="/vender#valoracion" className="pill">Valora tu casa gratis</Link>
+        <Link href="/valorar" className="pill">¿Cuánto vale tu casa?</Link>
       </div>
     </nav>
   );
