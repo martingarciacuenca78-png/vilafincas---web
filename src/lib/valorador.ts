@@ -58,7 +58,9 @@ export function valorar(v: Vivienda, eurM2: number): Valoracion {
 
 /** Origen del lead: "valorador" o "valorador:<campaña>" (para medir QR, carteles, etc.). */
 export function origenValorador(o: unknown): string {
-  const c = typeof o === "string" ? o.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40) : "";
+  const c = typeof o === "string"
+    ? o.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "").slice(0, 40)
+    : "";
   return c ? `valorador:${c}` : "valorador";
 }
 
