@@ -10,7 +10,7 @@ export const CALIENTE = 80;
  * Sin dominio verificado, Resend solo deja enviar desde onboarding@resend.dev
  * y únicamente al email con el que se creó la cuenta.
  */
-export async function notifyNewLead(lead: Lead, puntuacion: number): Promise<void> {
+export async function notifyNewLead(lead: Lead, puntuacion: number, valoracion?: string): Promise<void> {
   const to = agencyEmails();
   if (to.length === 0) return;
   const tel = lead.telefono.replace(/^\+?34/, "");
@@ -18,11 +18,12 @@ export async function notifyNewLead(lead: Lead, puntuacion: number): Promise<voi
     ["Nombre", lead.nombre], ["Teléfono", lead.telefono], ["Email", lead.email],
     ["Vivienda", lead.tipo], ["Zona", `${lead.municipio} (${lead.cp})`],
     ["Quiere vender", lead.plazo], ["¿Anunciada?", lead.anunciada], ["Interés", `${puntuacion}/100`],
+    ...(valoracion ? [["Valoración online", valoracion] as [string, string]] : []),
   ];
   const caliente = puntuacion >= CALIENTE;
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
 ${caliente ? `<p style="background:#fde8e1;color:#9a2b0c;padding:10px 14px;border-radius:8px;margin:0 0 12px"><b>🔥 Contacto caliente:</b> llámale hoy, mejor en la próxima hora.</p>` : ""}
-<h2 style="margin:0 0 12px">Nuevo propietario quiere valorar su vivienda</h2>
+<h2 style="margin:0 0 12px">${valoracion ? "Nuevo propietario ha usado el valorador online" : "Nuevo propietario quiere valorar su vivienda"}</h2>
 <table cellpadding="6" style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="color:#666">${k}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>
 <p style="margin-top:16px"><a href="tel:+34${esc(tel)}">Llamar ahora</a> · <a href="https://wa.me/34${esc(tel)}">Escribir por WhatsApp</a></p>
 </div>`;

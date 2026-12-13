@@ -1,6 +1,10 @@
-import Link from "next/link";
+"use client";
 
-/** Botón flotante hacia la valoración gratuita. */
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+/** Botón flotante hacia el valorador online (se oculta en el propio valorador). */
 export default function FloatingSell() {
-  return <Link href="/vender#valoracion" className="floatsell">¿Vendes? <b>Valoración gratis</b></Link>;
+  if (usePathname().startsWith("/valorar")) return null;
+  return <Link href="/valorar" className="floatsell">¿Vendes? <b>Calcula su valor</b></Link>;
 }

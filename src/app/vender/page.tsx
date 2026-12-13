@@ -50,7 +50,7 @@ export default function VenderPage() {
           <p className="lead">Te decimos lo que vale de verdad y cómo la vamos a vender, paso a paso. Valoración gratuita en menos de 48 horas.</p>
           <div className="ctas">
             <a href="#valoracion" className="btn">Saber cuánto vale mi casa</a>
-            <a href="#metodo" className="btn ghost">Ver el método</a>
+            <Link href="/valorar" className="btn ghost">Calcular el precio online</Link>
           </div>
         </div>
         <div className="hero-visual">
