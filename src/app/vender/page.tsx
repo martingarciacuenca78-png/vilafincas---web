@@ -188,7 +188,7 @@ export default function VenderPage() {
         <div className="wrap foot-in">
           <span className="brand">VILA<span>FINCAS</span></span>
           <span>Viladecans (Barcelona)</span>
-          <span>Aviso legal · Política de privacidad · Cookies</span>
+          <span>Aviso legal · <Link href="/privacidad">Política de privacidad</Link> · Cookies</span>
         </div>
       </footer>
     </main>

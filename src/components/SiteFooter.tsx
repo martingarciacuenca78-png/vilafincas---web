@@ -33,7 +33,7 @@ export default function SiteFooter() {
       </div>
       <div className="wrap sf-legal">
         <span>© {SITE.nombre}</span>
-        <span>Aviso legal · Política de privacidad · Cookies</span>
+        <span>Aviso legal · <Link href="/privacidad">Política de privacidad</Link> · Cookies</span>
       </div>
     </footer>
   );
