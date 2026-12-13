@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { ESTADOS, ESTADO_LABEL, isLoggedIn, supabaseAdmin, type Estado } from "@/lib/admin";
-import { logout } from "./actions";
+import { ESTADOS, ESTADO_LABEL, requireSession, supabaseAdmin, type Estado } from "@/lib/admin";
+import PanelNav from "./PanelNav";
 import LeadEditor from "./LeadEditor";
 
 export const metadata: Metadata = { title: "Contactos · VILAFINCAS", robots: { index: false, follow: false } };
@@ -11,19 +10,19 @@ export const instant = false;
 
 type Row = {
   id: string; created_at: string; tipo: string; municipio: string; cp: string; plazo: string; anunciada: string;
-  nombre: string; telefono: string; email: string; puntuacion: number; estado: Estado; notas: string | null; origen: string | null;
+  nombre: string; telefono: string; email: string; puntuacion: number; estado: Estado; notas: string | null; origen: string | null; contacto_id?: string | null;
 };
 
 const fecha = new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" });
 
 export default async function Panel({ searchParams }: PageProps<"/panel">) {
-  if (!(await isLoggedIn())) redirect("/panel/entrar");
+  await requireSession();
   const sp = await searchParams;
   const filtro = typeof sp.estado === "string" && (ESTADOS as readonly string[]).includes(sp.estado) ? (sp.estado as Estado) : null;
 
   const { data, error } = await supabaseAdmin()
     .from("leads")
-    .select("id,created_at,tipo,municipio,cp,plazo,anunciada,nombre,telefono,email,puntuacion,estado,notas,origen")
+    .select("*") // "*" para que funcione antes y después de activar el CRM (columna contacto_id)
     .order("created_at", { ascending: false })
     .limit(500);
   const all = (data ?? []) as Row[];
@@ -32,10 +31,7 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
 
   return (
     <main className="panel">
-      <header className="panel-top">
-        <p className="brand">VILA<span>FINCAS</span> <small>Contactos</small></p>
-        <form action={logout}><button className="panel-link">Salir</button></form>
-      </header>
+      <PanelNav active="/panel" />
 
       <nav className="panel-tabs" aria-label="Filtrar por estado">
         <Link href="/panel" className={!filtro ? "on" : ""}>Todos <b>{all.length}</b></Link>
@@ -65,6 +61,7 @@ export default async function Panel({ searchParams }: PageProps<"/panel">) {
                 <a href={`tel:+34${tel}`}>📞 {tel}</a>
                 <a href={`https://wa.me/34${tel}`} target="_blank" rel="noreferrer">WhatsApp</a>
                 <a href={`mailto:${r.email}`}>✉️ {r.email}</a>
+                {r.contacto_id && <Link href={`/panel/contactos/${r.contacto_id}`}>📇 Ficha e historial →</Link>}
               </div>
               <dl className="pl-data">
                 <div><dt>Vivienda</dt><dd>{r.tipo}</dd></div>

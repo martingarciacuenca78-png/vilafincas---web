@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import HeroPhoto from "@/components/HeroPhoto";
 import LeadForm from "@/components/LeadForm";
 import Reveal from "@/components/Reveal";
@@ -30,8 +31,9 @@ export default function VenderPage() {
   return (
     <main className="lux">
       <nav className="topnav" aria-label="Principal">
-        <a href="#top" className="brand">VILA<span>FINCAS</span></a>
+        <Link href="/" className="brand">VILA<span>FINCAS</span></Link>
         <div className="navlinks">
+          <Link href="/pisos">Ver pisos</Link>
           <a href="#metodo">Método</a>
           <a href="#zonas">Zonas</a>
           <a href="#faq">Preguntas</a>
@@ -48,7 +50,7 @@ export default function VenderPage() {
           <p className="lead">Te decimos lo que vale de verdad y cómo la vamos a vender, paso a paso. Valoración gratuita en menos de 48 horas.</p>
           <div className="ctas">
             <a href="#valoracion" className="btn">Saber cuánto vale mi casa</a>
-            <a href="#metodo" className="btn ghost">Ver el método</a>
+            <Link href="/valorar" className="btn ghost">Calcular el precio online</Link>
           </div>
         </div>
         <div className="hero-visual">
@@ -186,7 +188,7 @@ export default function VenderPage() {
         <div className="wrap foot-in">
           <span className="brand">VILA<span>FINCAS</span></span>
           <span>Viladecans (Barcelona)</span>
-          <span>Aviso legal · Política de privacidad · Cookies</span>
+          <span>Aviso legal · <Link href="/privacidad">Política de privacidad</Link> · Cookies</span>
         </div>
       </footer>
     </main>

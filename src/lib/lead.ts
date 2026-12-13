@@ -3,7 +3,7 @@ export const PLAZOS = ["Lo antes posible", "En 1 a 3 meses", "En 3 a 6 meses", "
 export const ANUNCIADA = ["No, todavía no", "Sí, por mi cuenta", "Sí, con otra agencia"] as const;
 export const MUNICIPIOS = [
   "Viladecans", "Gavà", "Castelldefels", "Sant Boi de Llobregat", "El Prat de Llobregat",
-  "Cornellà de Llobregat", "L'Hospitalet de Llobregat", "Barcelona", "Otro municipio",
+  "Cornellà de Llobregat", "L'Hospitalet de Llobregat", "Barcelona", "Sitges", "Begues", "Otro municipio",
 ] as const;
 
 export type Lead = {

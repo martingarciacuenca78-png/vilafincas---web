@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Política de privacidad · VILAFINCAS",
   description: "Cómo trata VILAFINCAS los datos personales de quienes nos contactan.",
 };
 
-// PENDIENTE: completar razón social, NIF, dirección y email de privacidad de la agencia (marcados con [ ]).
+// PENDIENTE: completar razón social, NIF y email de privacidad de la agencia (marcados con [ ]).
 export default function Privacidad() {
   return (
     <main className="wrap narrow" style={{ padding: "60px 0 80px" }}>
@@ -14,7 +15,7 @@ export default function Privacidad() {
       <h2>Política de privacidad</h2>
 
       <h3>Responsable</h3>
-      <p>VILAFINCAS [razón social y NIF], [dirección], 08840 Viladecans (Barcelona). Contacto para privacidad: [email].</p>
+      <p>VILAFINCAS [razón social y NIF], {SITE.direccion ?? "08840 Viladecans"} (Barcelona). Teléfono: {SITE.telefono ?? "[teléfono]"}. Contacto para privacidad: {SITE.email ?? "[email]"}.</p>
 
       <h3>Qué datos tratamos y para qué</h3>
       <p>
@@ -48,7 +49,7 @@ export default function Privacidad() {
       <h3>Tus derechos</h3>
       <p>
         Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad de tus datos escribiendo a
-        [email]. Si crees que no los hemos tratado bien, puedes reclamar ante la Agencia Española de Protección de
+        {SITE.email ?? "[email]"} o llamando al {SITE.telefono ?? "[teléfono]"}. Si crees que no los hemos tratado bien, puedes reclamar ante la Agencia Española de Protección de
         Datos (aepd.es).
       </p>
     </main>

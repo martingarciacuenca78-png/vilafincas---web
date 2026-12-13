@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { scoreLead, validateLead, type Lead } from "@/lib/lead";
 import { notifyNewLead } from "@/lib/notify";
+import { SEG_COLUMNS, enviarPaso, seguimientoActivo, type LeadSeg } from "@/lib/seguimiento";
 
 export async function POST(request: Request) {
   let body: Partial<Lead>;
@@ -28,12 +29,12 @@ export async function POST(request: Request) {
 
   const supabase = createClient(url, key, { auth: { persistSession: false } });
   const puntuacion = scoreLead(lead);
-  const { error: dbError } = await supabase.from("leads").insert({
+  const { data: saved, error: dbError } = await supabase.from("leads").insert({
     ...lead,
     puntuacion,
     origen: "landing-vender",
     user_agent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
-  });
+  }).select("id").single();
   if (dbError) {
     console.error("[leads] error al guardar", dbError.code, dbError.message);
     // El código (p. ej. 42501, PGRST205) ayuda a diagnosticar sin exponer datos.
@@ -45,6 +46,16 @@ export async function POST(request: Request) {
   } catch (e) {
     console.error("[leads] aviso por email falló", e);
   }
-  // Pendiente: confirmación al propietario y evento Lead en Meta Conversions API.
+  // Email de bienvenida al propietario (solo con dominio verificado; el resto del seguimiento va por cron).
+  if (saved && seguimientoActivo()) {
+    try {
+      const { data: l, error: segError } = await supabase.from("leads").select(SEG_COLUMNS).eq("id", saved.id).single();
+      if (segError) console.error("[leads] seguimiento: falta la migración 0003?", segError.code, segError.message);
+      else await enviarPaso(supabase, l as LeadSeg, "bienvenida");
+    } catch (e) {
+      console.error("[leads] email de bienvenida falló", e);
+    }
+  }
+  // Pendiente: evento Lead en Meta Conversions API.
   return Response.json({ ok: true });
 }
