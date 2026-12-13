@@ -15,7 +15,7 @@ export default async function Plantillas() {
   const ps = (data ?? []) as Plantilla[];
   return (
     <main className="panel">
-      <PanelNav active="/panel/equipo" />
+      <PanelNav active="/panel/plantillas" />
       <h1>Plantillas de mensajes</h1>
       <p className="pf-help">Se usan desde la ficha de cada contacto («Enviar mensaje»). Los huecos {"{nombre}"}, {"{piso}"}, {"{precio}"}, {"{enlace}"}, {"{agente}"} y {"{fecha}"} se rellenan solos.</p>
       {error && <p className="panel-error">{avisoSQL(error.code)} (0009_plantillas_docs_operaciones.sql)</p>}
