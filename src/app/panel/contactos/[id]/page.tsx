@@ -21,6 +21,8 @@ import DocList from "../../DocList";
 import { DocumentoForm, EnviarPlantilla } from "../../extras-ui";
 import type { Documento, Plantilla } from "@/lib/extras";
 import { borrarActividad, borrarContacto } from "../../crm-actions";
+import { ApuntarRecomendacion, InvitarReferidos } from "../../referidos-ui";
+import { ESTADOS_RECOMPENSA, enlaceReferido, getAjustes, textoInvitacion, type EstadoRecompensa } from "@/lib/referidos";
 
 export const metadata: Metadata = { title: "Ficha · Panel VILAFINCAS", robots: { index: false, follow: false } };
 export const instant = false;
@@ -51,6 +53,19 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
     db.from("plantillas").select("*").order("orden").order("nombre"),
     db.from("documentos").select("id,created_at,nombre,tipo,tamano,subido_por").eq("contacto_id", id).order("created_at", { ascending: false }),
   ]);
+  // Programa de referidos: su enlace, quién le recomendó y a quién ha recomendado.
+  const [recRes, refPorRes, ajustesRef] = await Promise.all([
+    db.from("recomendadores").select("id,codigo,activo,invitado_at").eq("contacto_id", id).maybeSingle(),
+    db.from("referidos").select("id,recompensa_estado,recomendadores(contacto_id,contactos(nombre))").eq("contacto_id", id).maybeSingle(),
+    getAjustes(db),
+  ]);
+  const miRec = recRes.data as { id: string; codigo: string; activo: boolean; invitado_at: string | null } | null;
+  const { data: misRefs } = miRec
+    ? await db.from("referidos").select("id,contacto_id,recompensa_estado,contactos(nombre)").eq("recomendador_id", miRec.id).order("created_at", { ascending: false })
+    : { data: [] };
+  const refPor = refPorRes.data as unknown as { id: string; recompensa_estado: EstadoRecompensa; recomendadores: { contacto_id: string; contactos: { nombre: string } | null } | null } | null;
+  const referidosOk = !recRes.error;
+  const contactosLista = referidosOk && !refPor ? (await db.from("contactos").select("id,nombre").order("nombre").limit(3000)).data ?? [] : [];
   const busqueda = buscaRes.error ? null : (buscaRes.data as Busqueda);
   const relaciones = (relRes.data ?? []) as { id: string; piso_id: string; relacion: Relacion; updated_at: string }[];
   const relDe = new Map(relaciones.map((r) => [r.piso_id, r.relacion]));
@@ -252,6 +267,35 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
                 ))}
               </ul>
               <Link href="/panel/mensajes" className="panel-link">Ir a Mensajes →</Link>
+            </div>
+          )}
+
+          {referidosOk && (
+            <div className="crm-box">
+              <h2 className="pf-h">🤝 Programa de referidos</h2>
+              {refPor?.recomendadores && (
+                <p className="crm-t-meta">Llegó recomendado por <Link href={`/panel/contactos/${refPor.recomendadores.contacto_id}`}><b>{refPor.recomendadores.contactos?.nombre}</b></Link> · recompensa: {ESTADOS_RECOMPENSA[refPor.recompensa_estado]}</p>
+              )}
+              {(misRefs ?? []).length > 0 && (
+                <>
+                  <p className="crm-t-meta">Nos ha recomendado a:</p>
+                  <ul className="crm-mini">
+                    {(misRefs ?? []).map((r) => (
+                      <li key={r.id}><Link href={`/panel/contactos/${r.contacto_id}`}>{(r.contactos as unknown as { nombre: string } | null)?.nombre}</Link> · {ESTADOS_RECOMPENSA[r.recompensa_estado as EstadoRecompensa]}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {miRec?.invitado_at && <p className="crm-t-meta">Invitado el {fechaHora.format(new Date(miRec.invitado_at))}{miRec.activo ? "" : " · enlace pausado"}</p>}
+              <InvitarReferidos contactoId={id} telefono={contacto.telefono}
+                inicial={miRec ? { enlace: enlaceReferido(miRec.codigo), texto: textoInvitacion(ajustesRef, contacto.nombre, miRec.codigo) } : null} />
+              {!refPor && (
+                <details className="crm-det" style={{ marginTop: 10 }}>
+                  <summary className="pf-help">¿Le recomendó alguien? Apúntalo</summary>
+                  <ApuntarRecomendacion contactos={contactosLista} referidoId={id} />
+                </details>
+              )}
+              <p className="pf-help"><a href="/panel/referidos">Ver todos los referidos</a></p>
             </div>
           )}
 

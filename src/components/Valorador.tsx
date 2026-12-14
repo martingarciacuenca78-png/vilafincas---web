@@ -31,7 +31,7 @@ function campana(): string | undefined {
 }
 
 /** Valorador online: 7 pasos rápidos y precio orientativo al momento. */
-export default function Valorador() {
+export default function Valorador({ referido }: { referido?: string } = {}) {
   const [i, setI] = useState(0);
   const [d, setD] = useState<Datos>(empty);
   const [err, setErr] = useState("");
@@ -68,7 +68,7 @@ export default function Valorador() {
     if (i < STEPS.length - 1) return setI(i + 1);
     const body = {
       ...d, cp: d.cp.trim(), nombre: d.nombre.trim(), email: d.email.trim(), telefono: d.telefono.replace(/\s/g, ""),
-      m2: entero(d.m2), habitaciones: entero(d.habitaciones), banos: entero(d.banos), ascensor: !esCasa && d.ascensor, o: campana(),
+      m2: entero(d.m2), habitaciones: entero(d.habitaciones), banos: entero(d.banos), ascensor: !esCasa && d.ascensor, o: campana(), ref: referido,
     };
     const v = validateLead(body);
     if (v) return setErr(v);
