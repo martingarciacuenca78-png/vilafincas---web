@@ -820,3 +820,13 @@ details p{margin:12px 0 0;color:var(--muted);font-size:17px}
 .radar-ayuda{line-height:1.6;font-size:14px}
 .radar-script{width:100%;font:12px/1.45 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--ivory)}
 .radar-log{list-style:none;padding:0;margin:0;font-size:14px;display:grid;gap:6px}
+/* Informe semanal al propietario */
+.inf-acciones{margin:8px 0 4px}
+.inf-acciones .crm-act-row{flex-wrap:wrap;gap:8px}
+.inf-acciones .btn{min-height:44px;padding:10px 18px;box-shadow:none}
+.inf-ajustes textarea{width:100%}
+.inf-opinion{align-items:center;gap:8px;margin:6px 0}
+.inf-opinion input[name=opinion]{flex:1;min-width:200px}
+.inf-preview{width:100%;height:1200px;border:1px solid var(--line);border-radius:18px;background:#ebe2d3}
+.pf-informe{display:inline-flex;margin:4px 0 12px}
+.inf-ajustes textarea{font:inherit;padding:10px 12px;border-radius:12px}
