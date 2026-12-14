@@ -326,6 +326,9 @@ export async function estadoCita(f: FormData) {
   if (!id || !(estado in ESTADOS_CITA)) return;
   const db = supabaseAdmin();
   const { data: c } = await db.from("citas").update({ estado }).eq("id", id).select("contacto_id,piso_id,tipo,titulo").single();
+  // La opinión del comprador en una visita hecha sale (sin su nombre) en el informe al propietario.
+  const opinion = estado === "hecha" && c?.tipo === "visita" ? txt(f, "comentario", 2000) : null;
+  if (opinion) await db.from("citas").update({ opinion }).eq("id", id);
   if (c?.contacto_id && estado !== "pendiente") {
     const tipoAct: TipoAct = c.tipo === "visita" ? "visita" : c.tipo === "valoracion" || c.tipo === "captacion" ? "valoracion" : "reunion";
     const comentario = txt(f, "comentario", 2000);

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ContactForm from "@/components/ContactForm";
+import ContarVista from "@/components/ContarVista";
 import Icon from "@/components/Icon";
 import PisoCard from "@/components/PisoCard";
 import PisoGallery from "@/components/PisoGallery";
@@ -46,6 +47,7 @@ async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] 
 
   return (
     <>
+      {!p.ejemplo && <ContarVista id={p.id} />}
       <header className="phead ficha-head">
         <div className="hero-glow" aria-hidden="true" />
         <div className="wrap">

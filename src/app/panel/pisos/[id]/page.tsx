@@ -47,6 +47,7 @@ export default async function EditarPiso({ params, searchParams }: PageProps<"/p
       <PanelNav active="/panel/pisos" />
       <p className="crumbs-p"><Link href="/panel/pisos">← Pisos</Link>{visible && <> · <a href={`/pisos/${p.slug}`} target="_blank" rel="noreferrer">Ver en la web ↗</a></>}</p>
       <h1>{p.titulo}</h1>
+      <Link href={`/panel/pisos/${p.id}/informe`} className="btn ghost dark pf-informe">📊 Informe semanal al propietario</Link>
       {nuevo && <p className="pf-ok">Piso creado ✓ Ahora sube las fotos. Cuando esté listo, cambia el estado a «Publicado» y guarda.</p>}
       <FotosManager id={p.id} fotos={p.fotos} />
       {!relError && (
