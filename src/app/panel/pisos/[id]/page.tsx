@@ -38,6 +38,7 @@ export default async function EditarPiso({ params, searchParams }: PageProps<"/p
   const { data: cs } = ids.length ? await db.from("contactos").select("id,nombre,telefono").in("id", ids) : { data: [] };
   const cmap = new Map((cs ?? []).map((c) => [c.id, c]));
   const ya = new Set(ids);
+  const propietarioId = vinculados.find((r) => r.relacion === "propietario")?.contacto_id ?? null;
   const docsRes = await db.from("documentos").select("id,created_at,nombre,tipo,tamano,subido_por").eq("piso_id", id).order("created_at", { ascending: false });
   const encajan = relError ? [] : (await compradoresBuscando(db))
     .filter((c) => !ya.has(c.id)).map((c) => ({ c, e: encaje(data as PisoCruce, c) })).filter((x) => x.e.encaja)
@@ -48,6 +49,7 @@ export default async function EditarPiso({ params, searchParams }: PageProps<"/p
       <p className="crumbs-p"><Link href="/panel/pisos">← Pisos</Link>{visible && <> · <a href={`/pisos/${p.slug}`} target="_blank" rel="noreferrer">Ver en la web ↗</a></>}</p>
       <h1>{p.titulo}</h1>
       <Link href={`/panel/pisos/${p.id}/informe`} className="btn ghost dark pf-informe">📊 Informe semanal al propietario</Link>
+      {propietarioId && <Link href={`/panel/contactos/${propietarioId}/dossier`} className="btn ghost dark pf-informe">📑 Dossier de captación</Link>}
       {nuevo && <p className="pf-ok">Piso creado ✓ Ahora sube las fotos. Cuando esté listo, cambia el estado a «Publicado» y guarda.</p>}
       <FotosManager id={p.id} fotos={p.fotos} />
       {!relError && (

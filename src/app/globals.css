@@ -828,5 +828,28 @@ details p{margin:12px 0 0;color:var(--muted);font-size:17px}
 .inf-opinion{align-items:center;gap:8px;margin:6px 0}
 .inf-opinion input[name=opinion]{flex:1;min-width:200px}
 .inf-preview{width:100%;height:1200px;border:1px solid var(--line);border-radius:18px;background:#ebe2d3}
-.pf-informe{display:inline-flex;margin:4px 0 12px}
+.pf-informe{display:inline-flex;margin:4px 8px 12px 0}
 .inf-ajustes textarea{font:inherit;padding:10px 12px;border-radius:12px}
+
+/* Dossier de captación (panel y enlace del propietario) */
+.dossier-wrap{background:#eef0f4;min-height:100svh;padding:24px max(3vw,12px) 48px}
+.dossier-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:0 auto 22px;max-width:1100px}
+.dossier-bar .btn{min-height:46px;padding:10px 22px;box-shadow:none}
+.dossier-bar .btn.ghost{color:#14223d;border-color:#14223d40;background:#fff}
+.dossier-salir{position:fixed;top:12px;right:12px;z-index:1001;border:0;border-radius:99px;background:#ffffffe6;color:#14223d;font:600 15px var(--sans);padding:10px 16px;cursor:pointer}
+.dossier-edit{display:grid;gap:14px}
+.dossier-edit fieldset{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px;margin:0}
+.dossier-edit legend{font-weight:700;padding:0 6px}
+.dossier-edit label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.dossier-edit .ancho{grid-column:1/-1}
+.dossier-edit input,.dossier-edit select,.dossier-edit textarea{min-height:42px;border:1px solid #0d0b1426;border-radius:10px;padding:8px 10px;font:15px var(--sans);background:#fff;font-weight:400}
+.dossier-edit .chk{display:flex;gap:8px;align-items:center;font-weight:400}
+.dossier-edit .chk input{min-height:0;width:18px;height:18px}
+.dossier-testigo{grid-column:1/-1;display:grid;grid-template-columns:3fr 1fr 1.3fr 1.3fr;gap:8px}
+@media (max-width:700px){.dossier-testigo{grid-template-columns:1fr 1fr}}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:#fff}
+  .no-print{display:none!important}
+  .dossier-wrap,.panel.dossier-panel{padding:0!important;background:#fff;max-width:none}
+}

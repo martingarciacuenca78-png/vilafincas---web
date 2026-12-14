@@ -100,6 +100,7 @@ export default async function Ficha({ params }: PageProps<"/panel/contactos/[id]
           {telHref && <a className="btn" href={`tel:${telHref}`}>📞 Llamar</a>}
           {telHref && <a className="btn ghost" href={`https://wa.me/${telHref.slice(1)}`} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
           {contacto.email && <a className="btn ghost" href={`mailto:${contacto.email}`}>✉️ Email</a>}
+          {contacto.tipo === "propietario" && <Link className="btn ghost" href={`/panel/contactos/${id}/dossier`}>📑 Dossier de captación</Link>}
         </div>
       </header>
       <p className="crm-datos">{tel && <span>📞 {tel}</span>}{contacto.email && <span>✉️ {contacto.email}</span>}</p>
