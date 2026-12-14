@@ -83,6 +83,11 @@ export default async function Operaciones({ searchParams }: PageProps<"/panel/op
                 {o.comprador_id && <>Compra: <Link href={`/panel/contactos/${o.comprador_id}`}>{nombreC.get(o.comprador_id)}</Link> · </>}
                 {o.piso_id && <Link href={`/panel/pisos/${o.piso_id}`}>Ver piso</Link>}
               </p>
+              {["escriturada", "cobrada"].includes(o.estado) && (o.vendedor_id || o.comprador_id) && (
+                <p className="crm-t-meta">🎁 Pedidles que os recomienden:{" "}
+                  {[o.vendedor_id, o.comprador_id].filter(Boolean).map((c, i) => <span key={c}>{i ? " · " : ""}<Link href={`/panel/contactos/${c}`}>{nombreC.get(c!)}</Link></span>)}
+                  {" "}(en su ficha, «Invitar a recomendarnos»)</p>
+              )}
               <OperacionForm o={o} pisos={pisos} contactos={contactos} usuarios={usuarios} />
               {ses.rol === "admin" && (
                 <form action={borrarOperacion} className="pf-delete"><input type="hidden" name="id" value={o.id} /><button className="panel-link danger">Borrar operación</button></form>

@@ -2,6 +2,7 @@ import { scoreLead, validateLead, type Lead } from "@/lib/lead";
 import { notifyNewLead } from "@/lib/notify";
 import { supabaseAdmin, supabaseReady } from "@/lib/db";
 import { SEG_COLUMNS, enviarPaso, seguimientoActivo, type LeadSeg } from "@/lib/seguimiento";
+import { codigoValido, recomendadorPorCodigo, registrarReferido } from "@/lib/referidos";
 import { PRECIOS_DEFECTO, origenValorador, validateVivienda, valorar, type Valoracion, type Vivienda } from "@/lib/valorador";
 
 /** Valorador online: guarda al propietario como lead (con tarea en el CRM) y le devuelve un precio orientativo. */
@@ -28,6 +29,10 @@ export async function POST(request: Request) {
   if (!supabaseReady()) return Response.json({ error: "El valorador aún no está conectado." }, { status: 503 });
 
   const db = supabaseAdmin();
+  // Llega por el enlace de alguien que nos recomienda (/r/<codigo>).
+  const refCodigo = codigoValido(b.ref);
+  const rec = refCodigo ? await recomendadorPorCodigo(db, refCodigo) : null;
+  const yaEstaba = rec ? await fichaExiste(db, lead.telefono, lead.email) : false;
   let eurM2: number | undefined = PRECIOS_DEFECTO[lead.municipio];
   const { data: precio } = await db.from("precios_zona").select("eur_m2").eq("municipio", lead.municipio).maybeSingle();
   if (precio?.eur_m2) eurM2 = precio.eur_m2;
@@ -36,25 +41,33 @@ export async function POST(request: Request) {
   // Quien hace la valoración online ya ha mostrado interés: un poco más de prioridad.
   const puntuacion = Math.min(100, scoreLead(lead) + 5);
   const fila = {
-    ...lead, puntuacion, origen: origenValorador(b.o),
+    ...lead, puntuacion, origen: origenValorador(rec ? `referido-${rec.codigo}` : b.o),
     user_agent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
     m2: viv.m2, habitaciones: viv.habitaciones, banos: viv.banos, planta: viv.planta,
     ascensor: viv.planta === "Casa (sin planta)" ? null : viv.ascensor, estado_vivienda: viv.estado_vivienda, extras: viv.extras,
     valor_min: val?.min ?? null, valor_max: val?.max ?? null, valor_medio: val?.medio ?? null,
   };
-  let { data: saved, error: dbError } = await db.from("leads").insert(fila).select("id").single();
+  let { data: saved, error: dbError } = await db.from("leads").insert(fila).select("id,contacto_id").single();
   if (dbError?.code === "PGRST204") {
     // Falta el SQL 0010: guardamos al menos el contacto con los datos en las notas.
     console.warn("[valorar] falta la migración 0010; guardo sin columnas nuevas");
     const notas = `Valorador: ${viv.m2} m², ${viv.habitaciones} hab., ${viv.banos} baños, planta ${viv.planta}${viv.ascensor ? " con ascensor" : ""}, ${viv.estado_vivienda}${viv.extras.length ? ", " + viv.extras.join(", ") : ""}.${val ? ` Estimado ${val.min}–${val.max} €.` : ""}`;
-    ({ data: saved, error: dbError } = await db.from("leads").insert({ ...lead, puntuacion, origen: fila.origen, user_agent: fila.user_agent, notas }).select("id").single());
+    ({ data: saved, error: dbError } = await db.from("leads").insert({ ...lead, puntuacion, origen: fila.origen, user_agent: fila.user_agent, notas }).select("id,contacto_id").single());
   }
   if (dbError) {
     console.error("[valorar] error al guardar", dbError.code, dbError.message);
     return Response.json({ error: "No hemos podido guardar tus datos. Inténtalo de nuevo.", codigo: dbError.code ?? null }, { status: 500 });
   }
+  if (rec && saved?.contacto_id) {
+    try {
+      await registrarReferido(db, rec, saved.contacto_id, "valorador", yaEstaba);
+    } catch (e) {
+      console.error("[valorar] referido", e);
+    }
+  }
   try {
-    await notifyNewLead(lead, puntuacion, val ? `${val.min.toLocaleString("es-ES")} – ${val.max.toLocaleString("es-ES")} € (${viv.m2} m²)` : `${viv.m2} m², sin precio de zona`);
+    const txtVal = val ? `${val.min.toLocaleString("es-ES")} – ${val.max.toLocaleString("es-ES")} € (${viv.m2} m²)` : `${viv.m2} m², sin precio de zona`;
+    await notifyNewLead(lead, puntuacion, rec ? `${txtVal} · 🤝 recomendado por ${rec.nombre}` : txtVal);
   } catch (e) {
     console.error("[valorar] aviso por email falló", e);
   }
@@ -67,4 +80,11 @@ export async function POST(request: Request) {
     }
   }
   return Response.json({ ok: true, valoracion: val });
+}
+
+/** ¿Había ya una ficha con este teléfono o email? (antes de que el formulario la cree) */
+async function fichaExiste(db: ReturnType<typeof supabaseAdmin>, tel: string, email: string): Promise<boolean> {
+  const t = tel.replace(/^\+?34/, "");
+  const { data } = await db.from("contactos").select("id").or(`telefono.eq.${t},email.ilike.${email.replace(/[,()*%_\\]/g, "")}`).limit(1);
+  return !!data?.length;
 }

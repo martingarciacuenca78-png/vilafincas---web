@@ -16,6 +16,7 @@ export default function SiteFooter() {
           <Link href="/vender">Vender mi vivienda</Link>
           <Link href="/quienes-somos">Quiénes somos</Link>
           <Link href="/oficina">Visita la oficina en 3D</Link>
+          <Link href="/recomienda">Recomiéndanos</Link>
           <Link href="/contacto">Contacto</Link>
         </div>
         <div>

@@ -6,6 +6,7 @@ import { requireSession, supabaseAdmin } from "@/lib/admin";
 import { TIPOS_CONTACTO, logActividad, normTel, type TipoAct } from "@/lib/crm";
 import { ESTADOS_OP, TIPOS_DOC, parseCSV } from "@/lib/extras";
 import type { Res } from "./crm-actions";
+import { avisarRecompensas } from "@/lib/referidos";
 
 const txt = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max) || null;
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
@@ -122,6 +123,29 @@ export async function guardarOperacion(_prev: Res, f: FormData): Promise<Res> {
       const estadoPiso = fila.estado === "caida" ? "publicado" : ["escriturada", "cobrada"].includes(fila.estado) ? "vendido" : "reservado";
       await db.from("pisos").update({ estado: estadoPiso, updated_at: new Date().toISOString() }).eq("id", piso_id);
       revalidatePath("/panel/pisos");
+    }
+    // Programa de referidos: recompensa a quien les recomendó y recordatorio para invitarles a recomendar.
+    if (["escriturada", "cobrada"].includes(fila.estado)) {
+      const clientes = [fila.vendedor_id, fila.comprador_id].filter((c): c is string => !!c);
+      try {
+        await avisarRecompensas(db, clientes, titulo, ses.nombre);
+        const { data: yaInv } = await db.from("recomendadores").select("contacto_id").in("contacto_id", clientes).not("invitado_at", "is", null);
+        const invitados = new Set((yaInv ?? []).map((x) => x.contacto_id));
+        const { data: abiertas } = await db.from("tareas").select("contacto_id").in("contacto_id", clientes).like("titulo", "🎁 Invitar a %");
+        const conTarea = new Set((abiertas ?? []).map((x) => x.contacto_id));
+        const { data: noms } = await db.from("contactos").select("id,nombre").in("id", clientes);
+        for (const c of noms ?? []) {
+          if (invitados.has(c.id) || conTarea.has(c.id)) continue;
+          await db.from("tareas").insert({
+            contacto_id: c.id, titulo: `🎁 Invitar a ${c.nombre} a recomendarnos`,
+            detalle: "Acaba de cerrar su operación. Desde su ficha, «Programa de referidos» → «Invitar a recomendarnos» (WhatsApp ya escrito).",
+            vence_at: new Date(Date.now() + 2 * 86_400_000).toISOString(), prioridad: "normal", creado_por: "Automático",
+          });
+        }
+        revalidatePath("/panel/referidos");
+      } catch (e) {
+        console.error("[crm] referidos al cerrar operación", e);
+      }
     }
     if (fila.comprador_id && ["arras", "escriturada", "cobrada"].includes(fila.estado)) {
       await db.from("contactos").update({ etapa: fila.estado === "arras" ? "arras" : "cerrado", etapa_at: new Date().toISOString() }).eq("id", fila.comprador_id).neq("tipo", "propietario");
