@@ -4,7 +4,7 @@ import { requireSession, supabaseAdmin } from "@/lib/admin";
 import { CONTACTO_COLS, TIPOS_CONTACTO, avisoSQL, hace, listUsuarios, telLocal, type Contacto, type TipoContacto } from "@/lib/crm";
 import PanelNav from "../PanelNav";
 
-export const metadata: Metadata = { title: "Contactos · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Contactos · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function Contactos({ searchParams }: PageProps<"/panel/contactos">) {

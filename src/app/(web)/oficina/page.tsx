@@ -9,8 +9,8 @@ import { SITE } from "@/lib/site";
 import { TOUR_EJEMPLO, tourEmbed } from "@/lib/tour";
 
 export const metadata: Metadata = {
-  title: "Visita nuestra oficina en 3D · VILAFINCAS Viladecans",
-  description: "Recorre en 3D la oficina de VILAFINCAS en Viladecans antes de venir a vernos.",
+  title: "Visita nuestra oficina en 3D · Vilafincas Viladecans",
+  description: "Recorre en 3D la oficina de Vilafincas en Viladecans antes de venir a vernos.",
 };
 
 export default function Oficina() {
@@ -24,14 +24,14 @@ export default function Oficina() {
         <div className="wrap">
           <p className="kicker">Nuestra oficina</p>
           <h1>Ven a vernos <em>sin moverte de casa</em>.</h1>
-          <p className="lead">Recorre en 3D la oficina de VILAFINCAS en Viladecans. Así sabrás dónde estamos y cómo es antes de venir a tomar un café con nosotros.</p>
+          <p className="lead">Recorre en 3D la oficina de Vilafincas en Viladecans. Así sabrás dónde estamos y cómo es antes de venir a tomar un café con nosotros.</p>
         </div>
       </header>
 
       <section className="sec light">
         <div className="wrap">
           <Reveal>
-            <TourViewer tour={tour} poster={PHOTOS.interior.src} titulo="Oficina VILAFINCAS" ejemplo={ejemplo} />
+            <TourViewer tour={tour} poster={PHOTOS.interior.src} titulo="Oficina Vilafincas" ejemplo={ejemplo} />
           </Reveal>
           {ejemplo && (
             <p className="ej-note tour-note">Este recorrido es un <b>ejemplo</b> para mostrar cómo se verá. Muy pronto podrás recorrer nuestra oficina real.</p>

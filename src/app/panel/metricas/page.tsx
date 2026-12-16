@@ -4,7 +4,7 @@ import { requireSession, supabaseAdmin } from "@/lib/admin";
 import { ETAPAS_CAPTACION, ETAPAS_VENTA, avisoSQL, desdeAhora, diaLocal, listUsuarios } from "@/lib/crm";
 import PanelNav from "../PanelNav";
 
-export const metadata: Metadata = { title: "Métricas · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Métricas · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 const PERIODOS = { "30": "30 días", "90": "3 meses", "365": "12 meses" } as const;

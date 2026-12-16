@@ -5,7 +5,7 @@ import Valorador from "@/components/Valorador";
 import { PHOTOS } from "@/lib/photos";
 
 export const metadata: Metadata = {
-  title: "¿Cuánto vale mi piso? Valoración online gratis · VILAFINCAS",
+  title: "¿Cuánto vale mi piso? Valoración online gratis · Vilafincas",
   description: "Calcula gratis y en 1 minuto cuánto vale tu vivienda en Viladecans, Gavà, Castelldefels, Sant Boi, El Prat y el área de Barcelona.",
   alternates: { canonical: "/valorar" },
 };

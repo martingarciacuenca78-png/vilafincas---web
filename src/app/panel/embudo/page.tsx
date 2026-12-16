@@ -5,7 +5,7 @@ import { CONTACTO_COLS, avisoSQL, etapasDe, euros, hace, listUsuarios, type Cont
 import PanelNav from "../PanelNav";
 import { Kanban, type Tarjeta } from "../crm-ui";
 
-export const metadata: Metadata = { title: "Embudo · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Embudo · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 const CERRADAS = ["descartado", "perdido", "cerrado"];

@@ -4,7 +4,7 @@ export async function sendEmail(opts: {
 }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key || opts.to.length === 0) return false;
-  const from = opts.from || process.env.LEAD_FROM_EMAIL || "VILAFINCAS <onboarding@resend.dev>";
+  const from = opts.from || process.env.LEAD_FROM_EMAIL || "Vilafincas <onboarding@resend.dev>";
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },

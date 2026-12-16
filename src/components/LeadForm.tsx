@@ -105,7 +105,7 @@ export default function LeadForm() {
           <input id="mail" type="email" autoComplete="email" value={lead.email} onChange={(e) => set({ email: e.target.value })} />
           <label className="chk">
             <input type="checkbox" checked={lead.consentimiento} onChange={(e) => set({ consentimiento: e.target.checked })} />
-            <span>Acepto la política de privacidad y que VILAFINCAS me contacte por teléfono, WhatsApp o email sobre mi valoración.</span>
+            <span>Acepto la política de privacidad y que Vilafincas me contacte por teléfono, WhatsApp o email sobre mi valoración.</span>
           </label>
         </>
       )}

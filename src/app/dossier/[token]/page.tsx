@@ -6,7 +6,7 @@ import Dossier from "@/components/Dossier";
 import DossierBar from "@/components/DossierBar";
 import DossierVisto from "@/components/DossierVisto";
 
-export const metadata: Metadata = { title: "Plan de venta de su vivienda · VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Plan de venta de su vivienda · Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 /** Enlace privado que recibe el propietario: el mismo dossier, para verlo, imprimirlo o guardarlo en PDF. */

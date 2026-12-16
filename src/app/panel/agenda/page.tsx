@@ -10,7 +10,7 @@ import CitaList from "../CitaList";
 import { CitaForm } from "../crm-ui";
 import { nuevoEnlaceCalendario } from "../crm-actions";
 
-export const metadata: Metadata = { title: "Agenda · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Agenda · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];

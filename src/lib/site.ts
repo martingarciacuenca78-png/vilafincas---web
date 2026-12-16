@@ -1,6 +1,6 @@
 // Datos de contacto de la agencia. Rellena lo que falte y se mostrará en toda la web.
 export const SITE = {
-  nombre: "VILAFINCAS",
+  nombre: "Vilafincas",
   ciudad: "Viladecans (Barcelona)",
   direccion: "Carrer de la Mare de Déu de Montserrat, 125, 08840 Viladecans" as string | null,
   telefono: "936 37 57 77" as string | null,

@@ -5,7 +5,7 @@ import { isLoggedIn, supabaseAdmin } from "@/lib/admin";
 import { ESTADO_PISO_LABEL, PISO_COLS_BASE, precioTxt, type Piso } from "@/lib/pisos";
 import PanelNav from "../PanelNav";
 
-export const metadata: Metadata = { title: "Pisos · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Pisos · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function PanelPisos() {

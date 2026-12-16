@@ -7,7 +7,7 @@ import PanelNav from "../PanelNav";
 import { AjustesReferidos, ApuntarRecomendacion, InvitarReferidos, RecompensaForm } from "../referidos-ui";
 import { activarEnlace, borrarRecomendacion } from "../referidos-actions";
 
-export const metadata: Metadata = { title: "Referidos · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Referidos · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 type C = { id: string; nombre: string; telefono: string | null; tipo: string; etapa: string };

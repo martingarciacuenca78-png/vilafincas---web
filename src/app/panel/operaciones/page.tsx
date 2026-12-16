@@ -7,7 +7,7 @@ import PanelNav from "../PanelNav";
 import { OperacionForm } from "../extras-ui";
 import { borrarOperacion } from "../extras-actions";
 
-export const metadata: Metadata = { title: "Operaciones · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Operaciones · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 const fecha = (d: string | null) => (d ? new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`)) : "—");

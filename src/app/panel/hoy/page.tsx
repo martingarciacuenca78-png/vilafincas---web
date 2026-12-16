@@ -11,7 +11,7 @@ import { cruces, pisosEnVenta } from "@/lib/cruce-data";
 import { siteUrl } from "@/lib/email";
 import { euros, telLocal } from "@/lib/crm";
 
-export const metadata: Metadata = { title: "Hoy · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Hoy · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function Hoy({ searchParams }: PageProps<"/panel/hoy">) {

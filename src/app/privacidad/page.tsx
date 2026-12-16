@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
+import Logo from "@/components/Logo";
 
 export const metadata: Metadata = {
-  title: "Política de privacidad · VILAFINCAS",
-  description: "Cómo trata VILAFINCAS los datos personales de quienes nos contactan.",
+  title: "Política de privacidad · Vilafincas",
+  description: "Cómo trata Vilafincas los datos personales de quienes nos contactan.",
 };
 
 // PENDIENTE: completar razón social, NIF y email de privacidad de la agencia (marcados con [ ]).
 export default function Privacidad() {
   return (
     <main className="wrap narrow" style={{ padding: "60px 0 80px" }}>
-      <p><Link href="/" className="brand">VILA<span>FINCAS</span></Link></p>
+      <p><Link href="/" className="brand"><Logo /></Link></p>
       <h2>Política de privacidad</h2>
 
       <h3>Responsable</h3>
-      <p>VILAFINCAS [razón social y NIF], {SITE.direccion ?? "08840 Viladecans"} (Barcelona). Teléfono: {SITE.telefono ?? "[teléfono]"}. Contacto para privacidad: {SITE.email ?? "[email]"}.</p>
+      <p>Vilafincas [razón social y NIF], {SITE.direccion ?? "08840 Viladecans"} (Barcelona). Teléfono: {SITE.telefono ?? "[teléfono]"}. Contacto para privacidad: {SITE.email ?? "[email]"}.</p>
 
       <h3>Qué datos tratamos y para qué</h3>
       <p>
@@ -31,13 +32,13 @@ export default function Privacidad() {
       <p>
         El chat de esta web lo responde una inteligencia artificial (Claude, de Anthropic), no una persona. Para
         generar las respuestas, el texto de la conversación se envía a Anthropic, que actúa como proveedor de
-        VILAFINCAS. Tus datos de contacto solo se guardan en nuestra base de datos si aceptas el aviso de privacidad
+        Vilafincas. Tus datos de contacto solo se guardan en nuestra base de datos si aceptas el aviso de privacidad
         que aparece en el chat. No escribas datos sensibles (salud, DNI, cuentas bancarias…).
       </p>
 
       <h3>Con quién se comparten</h3>
       <p>
-        No vendemos ni cedemos tus datos. Los tratan, por cuenta de VILAFINCAS y con las garantías del RGPD, nuestros
+        No vendemos ni cedemos tus datos. Los tratan, por cuenta de Vilafincas y con las garantías del RGPD, nuestros
         proveedores técnicos: alojamiento web (Vercel), base de datos (Supabase), envío de avisos por email (Resend) y
         el asistente de IA (Anthropic). Algunos pueden estar fuera de la UE; en ese caso se usan las cláusulas
         contractuales tipo aprobadas por la Comisión Europea u otras garantías adecuadas.

@@ -21,8 +21,8 @@ export async function GET(request: Request) {
   const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
   const fold = (line: string) => line.match(/.{1,70}/gu)?.join("\r\n ") ?? line;
   const lineas = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VILAFINCAS//CRM//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    `X-WR-CALNAME:${esc(`VILAFINCAS · ${u.nombre}`)}`, "X-WR-TIMEZONE:Europe/Madrid", "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Vilafincas//CRM//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    `X-WR-CALNAME:${esc(`Vilafincas · ${u.nombre}`)}`, "X-WR-TIMEZONE:Europe/Madrid", "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
   ];
   for (const c of citas) {
     const k = c.contacto_id ? cmap.get(c.contacto_id) : null;

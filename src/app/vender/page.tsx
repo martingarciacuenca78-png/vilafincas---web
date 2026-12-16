@@ -6,9 +6,10 @@ import LeadForm from "@/components/LeadForm";
 import Reveal from "@/components/Reveal";
 import Tilt from "@/components/Tilt";
 import { PHOTOS } from "@/lib/photos";
+import Logo from "@/components/Logo";
 
 export const metadata: Metadata = {
-  title: "Vende tu vivienda en Viladecans y Barcelona · VILAFINCAS",
+  title: "Vende tu vivienda en Viladecans y Barcelona · Vilafincas",
   description: "Valoración gratuita y plan de venta en 3 fases para propietarios en Viladecans y el área de Barcelona.",
 };
 
@@ -31,7 +32,7 @@ export default function VenderPage() {
   return (
     <main className="lux">
       <nav className="topnav" aria-label="Principal">
-        <Link href="/" className="brand">VILA<span>FINCAS</span></Link>
+        <Link href="/" className="brand"><Logo /></Link>
         <div className="navlinks">
           <Link href="/pisos">Ver pisos</Link>
           <a href="#metodo">Método</a>
@@ -76,7 +77,7 @@ export default function VenderPage() {
         <div className="wrap val-grid">
           <Reveal className="val-copy">
             <h2>¿Cuánto vale tu vivienda <em>hoy</em>?</h2>
-            <p>Responde cinco preguntas rápidas. Un agente de VILAFINCAS estudiará las ventas reales de tu calle y te llamará en menos de 24 horas.</p>
+            <p>Responde cinco preguntas rápidas. Un agente de Vilafincas estudiará las ventas reales de tu calle y te llamará en menos de 24 horas.</p>
             <ul className="ticks">
               <li>Valoración profesional, gratuita y sin compromiso</li>
               <li>Plan de marketing propio para tu vivienda</li>
@@ -94,7 +95,7 @@ export default function VenderPage() {
       <section className="metodo" id="metodo">
         <div className="wrap">
           <Reveal>
-            <p className="kicker dark">El método VILAFINCAS</p>
+            <p className="kicker dark">El método Vilafincas</p>
             <h2>Tres fases. <em>Cero sorpresas.</em></h2>
             <p className="sub">Así sabes en todo momento qué estamos haciendo con tu vivienda y por qué.</p>
           </Reveal>
@@ -133,7 +134,7 @@ export default function VenderPage() {
             </figure>
           ))}
         </div>
-        <p className="note wrap">Imágenes de ejemplo. Se sustituirán por viviendas reales vendidas por VILAFINCAS.</p>
+        <p className="note wrap">Imágenes de ejemplo. Se sustituirán por viviendas reales vendidas por Vilafincas.</p>
       </section>
 
       {/* ZONAS */}
@@ -159,7 +160,7 @@ export default function VenderPage() {
         <div className="wrap">
           <Reveal>
             <h2>Lo que dicen nuestros clientes</h2>
-            <div className="ph">Aquí irán opiniones reales de clientes de VILAFINCAS, por ejemplo reseñas de Google con su permiso. No usaremos testimonios inventados.</div>
+            <div className="ph">Aquí irán opiniones reales de clientes de Vilafincas, por ejemplo reseñas de Google con su permiso. No usaremos testimonios inventados.</div>
           </Reveal>
         </div>
       </section>
@@ -186,7 +187,7 @@ export default function VenderPage() {
 
       <footer className="foot">
         <div className="wrap foot-in">
-          <span className="brand">VILA<span>FINCAS</span></span>
+          <span className="brand"><Logo /></span>
           <span>Viladecans (Barcelona)</span>
           <span>Aviso legal · <Link href="/privacidad">Política de privacidad</Link> · Cookies</span>
         </div>

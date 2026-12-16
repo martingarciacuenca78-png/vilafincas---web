@@ -2,6 +2,7 @@ import { SITE, ZONAS } from "@/lib/site";
 import { PHOTOS } from "@/lib/photos";
 import { SERVICIOS, eurosD, type DossierDatos } from "@/lib/dossier";
 import s from "./Dossier.module.css";
+import Logo from "@/components/Logo";
 
 type Props = {
   d: DossierDatos;
@@ -13,13 +14,13 @@ type Props = {
 const fechaLarga = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
 
 function Marca({ claro = false }: { claro?: boolean }) {
-  return <p className={`${s.marca} ${claro ? s.marcaClara : ""}`}>VILA<span>FINCAS</span></p>;
+  return <p className={`${s.marca} ${claro ? s.marcaClara : ""}`}><Logo /></p>;
 }
 
 function Pie({ n, total }: { n: number; total: number }) {
   return (
     <footer className={s.pie}>
-      <span>VILAFINCAS · {SITE.direccion ?? SITE.ciudad}{SITE.telefono ? ` · ${SITE.telefono}` : ""}</span>
+      <span>Vilafincas · {SITE.direccion ?? SITE.ciudad}{SITE.telefono ? ` · ${SITE.telefono}` : ""}</span>
       <span>{n} / {total}</span>
     </footer>
   );
@@ -69,7 +70,7 @@ export default function Dossier({ d, propietario, compradores, fecha }: Props) {
         <h2>Una inmobiliaria <em>de aquí</em>, que conoce su barrio.</h2>
         <div className={s.cols2}>
           <div>
-            <p className={s.lead}>Somos VILAFINCAS, con oficina a pie de calle en Viladecans. Vendemos viviendas en el Baix Llobregat y en toda el área de Barcelona, con método, datos reales del mercado y trato cercano.</p>
+            <p className={s.lead}>Somos Vilafincas, con oficina a pie de calle en Viladecans. Vendemos viviendas en el Baix Llobregat y en toda el área de Barcelona, con método, datos reales del mercado y trato cercano.</p>
             {d.experiencia && <p className={s.txt}>{d.experiencia}</p>}
             <div className={s.chips}>{ZONAS.map((z) => <span key={z}>{z}</span>)}</div>
             {/* eslint-disable-next-line @next/next/no-img-element -- foto de ambiente */}
@@ -206,7 +207,7 @@ export default function Dossier({ d, propietario, compradores, fecha }: Props) {
             {d.nota && <p className={s.notaPersonal}>{d.nota}</p>}
             <p className={s.contacto}>
               <b>{nombre}, ¿empezamos?</b><br />
-              {d.agente_nombre ?? "El equipo de VILAFINCAS"}{d.agente_tel || SITE.telefono ? ` · ${d.agente_tel ?? SITE.telefono}` : ""}
+              {d.agente_nombre ?? "El equipo de Vilafincas"}{d.agente_tel || SITE.telefono ? ` · ${d.agente_tel ?? SITE.telefono}` : ""}
             </p>
           </div>
         </div>

@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { ZONAS_SEO } from "@/lib/zonas-seo";
+import Logo from "@/components/Logo";
 
 export default function SiteFooter() {
   return (
     <footer className="sitefoot">
       <div className="wrap sf-grid">
         <div>
-          <Link href="/" className="brand">VILA<span>FINCAS</span></Link>
+          <Link href="/" className="brand"><Logo /></Link>
+          <p className="lema">Hogares felices.</p>
           <p>Inmobiliaria en {SITE.ciudad}. Compra y venta de viviendas en el Baix Llobregat y el área de Barcelona.</p>
         </div>
         <div>

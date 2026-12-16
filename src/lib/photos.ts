@@ -1,4 +1,4 @@
-// Fotos provisionales de Unsplash (licencia gratuita). Sustituir por fotos reales de VILAFINCAS.
+// Fotos provisionales de Unsplash (licencia gratuita). Sustituir por fotos reales de Vilafincas.
 const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80`;
 
 export const PHOTOS = {

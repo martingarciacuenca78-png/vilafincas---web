@@ -156,26 +156,26 @@ export function recomendacionesAuto(d: InformeDatos): string[] {
 const asunto = (d: InformeDatos) => `Informe semanal de tu vivienda · ${d.piso.titulo}`;
 export const asuntoInforme = asunto;
 
-/** Email HTML con la marca VILAFINCAS. Estilos en línea para que se vea bien en Gmail y Outlook. */
+/** Email HTML con la marca Vilafincas. Estilos en línea para que se vea bien en Gmail y Outlook. */
 export function htmlInforme(d: InformeDatos): string {
   const nombre = d.propietario?.nombre.trim().split(/\s+/)[0] ?? "";
   const tel = process.env.AGENCIA_TELEFONO || SITE.telefono;
   const tend = d.vistas.semana - d.vistas.anterior;
   const kpi = (n: number | string, t: string, sub = "") =>
-    `<td style="width:33%;padding:14px 8px;background:#f6f1e8;border-radius:12px;text-align:center;vertical-align:top">
-<div style="font-size:30px;font-weight:700;color:#0d0b14">${n}</div><div style="font-size:13px;color:#6f6879">${t}</div>${sub ? `<div style="font-size:12px;color:#e2733d;margin-top:4px">${sub}</div>` : ""}</td>`;
+    `<td style="width:33%;padding:14px 8px;background:#fbf9f7;border-radius:12px;text-align:center;vertical-align:top">
+<div style="font-size:30px;font-weight:700;color:#18151d">${n}</div><div style="font-size:13px;color:#6b6670">${t}</div>${sub ? `<div style="font-size:12px;color:#ff681d;margin-top:4px">${sub}</div>` : ""}</td>`;
   const recs = [...(d.piso.informe_nota ? [d.piso.informe_nota] : []), ...d.recomendaciones].slice(0, 3);
   const comp = d.zona.comparables.map((c) => `<tr>
-<td style="padding:8px 6px;border-bottom:1px solid #ebe2d3">${esc(c.titulo.slice(0, 60))}${c.bajada ? ' <span style="color:#e2733d;font-size:12px">↓ ha bajado</span>' : ""}<br><span style="font-size:12px;color:#6f6879">${[c.m2 && `${c.m2} m²`, c.habitaciones && `${c.habitaciones} hab.`].filter(Boolean).join(" · ")}</span></td>
-<td style="padding:8px 6px;border-bottom:1px solid #ebe2d3;text-align:right;white-space:nowrap"><b>${eur.format(c.precio)}</b>${c.m2 ? `<br><span style="font-size:12px;color:#6f6879">${eur.format(Math.round(c.precio / c.m2))}/m²</span>` : ""}</td></tr>`).join("");
+<td style="padding:8px 6px;border-bottom:1px solid #f4efe9">${esc(c.titulo.slice(0, 60))}${c.bajada ? ' <span style="color:#ff681d;font-size:12px">↓ ha bajado</span>' : ""}<br><span style="font-size:12px;color:#6b6670">${[c.m2 && `${c.m2} m²`, c.habitaciones && `${c.habitaciones} hab.`].filter(Boolean).join(" · ")}</span></td>
+<td style="padding:8px 6px;border-bottom:1px solid #f4efe9;text-align:right;white-space:nowrap"><b>${eur.format(c.precio)}</b>${c.m2 ? `<br><span style="font-size:12px;color:#6b6670">${eur.format(Math.round(c.precio / c.m2))}/m²</span>` : ""}</td></tr>`).join("");
   const lineaZona = d.zona.eurM2
     ? `Precio medio en ${esc(d.piso.municipio)}: <b>${eur.format(d.zona.eurM2)}/m²</b>${d.zona.pisoEurM2 ? `. Tu vivienda: <b>${eur.format(d.zona.pisoEurM2)}/m²</b>${d.zona.difPct !== null ? ` (${d.zona.difPct > 0 ? "+" : ""}${d.zona.difPct}%)` : ""}` : ""}.`
     : "";
-  return `<div style="background:#ebe2d3;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">
+  return `<div style="background:#f4efe9;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">
 <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;color:#1d1d1f;font-size:15px;line-height:1.55">
-<div style="background:#0d0b14;color:#f6f1e8;padding:22px 26px">
-<div style="font-size:20px;letter-spacing:1px;font-weight:700">VILA<span style="color:#e2733d">FINCAS</span></div>
-<div style="font-size:13px;color:#c9c1d2;margin-top:2px">Informe semanal · del ${fecha.format(new Date(d.desde))} al ${fecha.format(new Date(d.hasta))}</div>
+<div style="background:#18151d;color:#fbf9f7;padding:22px 26px">
+<img src="${siteUrl()}/marca/logo-blanco.png" width="176" height="32" alt="vilafincas" style="display:block;border:0;color:#fbf9f7;font-size:20px;font-weight:700">
+<div style="font-size:13px;color:#cfcbd3;margin-top:2px">Informe semanal · del ${fecha.format(new Date(d.desde))} al ${fecha.format(new Date(d.hasta))}</div>
 </div>
 <div style="padding:22px 26px">
 <p style="margin:0 0 6px">Hola${nombre ? ` ${esc(nombre)}` : ""},</p>
@@ -188,18 +188,18 @@ ${kpi(d.visitas.semana, "visitas a la vivienda", d.visitas.total ? `${d.visitas.
 ${d.interesados.enviados ? `<p style="margin:16px 0 0">Además, hemos enviado tu vivienda a <b>${d.interesados.enviados}</b> comprador${d.interesados.enviados > 1 ? "es" : ""} de nuestra cartera que busca${d.interesados.enviados > 1 ? "n" : ""} algo así.</p>` : ""}
 ${d.visitas.proximas.length ? `<p style="margin:12px 0 0">📅 Próximas visitas: ${d.visitas.proximas.map((x) => fechaDia.format(new Date(x))).join(", ")}.</p>` : ""}
 ${d.visitas.opiniones.length ? `<h3 style="font-size:17px;margin:24px 0 8px">Qué dicen los compradores</h3>
-${d.visitas.opiniones.map((o) => `<p style="margin:0 0 8px;padding:10px 14px;border-left:3px solid #e2733d;background:#faf7f2">“${esc(o.texto)}”<br><span style="font-size:12px;color:#6f6879">Visita del ${fechaDia.format(new Date(o.dia))}</span></p>`).join("")}` : ""}
+${d.visitas.opiniones.map((o) => `<p style="margin:0 0 8px;padding:10px 14px;border-left:3px solid #ff681d;background:#fff4ee">“${esc(o.texto)}”<br><span style="font-size:12px;color:#6b6670">Visita del ${fechaDia.format(new Date(o.dia))}</span></p>`).join("")}` : ""}
 ${lineaZona || comp || d.zona.bajadas30 ? `<h3 style="font-size:17px;margin:24px 0 8px">Tu zona este mes</h3>
 ${lineaZona ? `<p style="margin:0 0 8px">${lineaZona}</p>` : ""}
 ${d.zona.anuncios30 ? `<p style="margin:0 0 8px">Hemos seguido <b>${d.zona.anuncios30}</b> anuncios en ${esc(d.piso.municipio)} en los últimos 30 días; <b>${d.zona.bajadas30}</b> ${d.zona.bajadas30 === 1 ? "ha" : "han"} bajado de precio.</p>` : ""}
-${comp ? `<table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px">${comp}</table><p style="font-size:12px;color:#6f6879;margin:6px 0 0">Viviendas parecidas en venta (metros y habitaciones similares).</p>` : ""}` : ""}
+${comp ? `<table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px">${comp}</table><p style="font-size:12px;color:#6b6670;margin:6px 0 0">Viviendas parecidas en venta (metros y habitaciones similares).</p>` : ""}` : ""}
 <h3 style="font-size:17px;margin:24px 0 8px">Nuestra recomendación</h3>
-<div style="padding:12px 16px;background:#f6f1e8;border-radius:12px">${recs.map((x) => `<p style="margin:6px 0">• ${esc(x)}</p>`).join("")}</div>
+<div style="padding:12px 16px;background:#fbf9f7;border-radius:12px">${recs.map((x) => `<p style="margin:6px 0">• ${esc(x)}</p>`).join("")}</div>
 <p style="margin:22px 0 0">Si tienes cualquier duda, responde a este email o llámanos.</p>
-<p style="margin:16px 0 0">Un saludo,<br><b>Equipo VILAFINCAS</b>${tel ? `<br>📞 <a href="tel:${esc(tel.replace(/\s/g, ""))}" style="color:#e2733d">${esc(tel)}</a>` : ""}</p>
-${d.piso.estado === "publicado" || d.piso.estado === "reservado" ? `<p style="margin:16px 0 0"><a href="${siteUrl()}/pisos/${esc(d.piso.slug)}" style="color:#e2733d">Ver tu anuncio en la web →</a></p>` : ""}
+<p style="margin:16px 0 0">Un saludo,<br><b>Equipo Vilafincas</b>${tel ? `<br>📞 <a href="tel:${esc(tel.replace(/\s/g, ""))}" style="color:#ff681d">${esc(tel)}</a>` : ""}</p>
+${d.piso.estado === "publicado" || d.piso.estado === "reservado" ? `<p style="margin:16px 0 0"><a href="${siteUrl()}/pisos/${esc(d.piso.slug)}" style="color:#ff681d">Ver tu anuncio en la web →</a></p>` : ""}
 </div>
-<div style="padding:14px 26px;background:#f6f1e8;font-size:12px;color:#6f6879">Recibes este informe porque VILAFINCAS gestiona la venta de tu vivienda. Si prefieres no recibirlo, responde a este email y lo quitamos.</div>
+<div style="padding:14px 26px;background:#fbf9f7;font-size:12px;color:#6b6670">Recibes este informe porque Vilafincas gestiona la venta de tu vivienda. Si prefieres no recibirlo, responde a este email y lo quitamos.</div>
 </div></div>`;
 }
 
@@ -218,7 +218,7 @@ export function textoInforme(d: InformeDatos): string {
     ...(d.zona.eurM2 ? ["", `Precio medio en ${d.piso.municipio}: ${eur.format(d.zona.eurM2)}/m²${d.zona.pisoEurM2 ? `. Tu vivienda: ${eur.format(d.zona.pisoEurM2)}/m²` : ""}.`] : []),
     ...(d.zona.anuncios30 ? [`En los últimos 30 días, ${d.zona.bajadas30} de ${d.zona.anuncios30} anuncios de la zona ${d.zona.bajadas30 === 1 ? "ha" : "han"} bajado de precio.`] : []),
     "", "Nuestra recomendación:", ...recs.map((x) => `- ${x}`),
-    "", "Un saludo,", "Equipo VILAFINCAS",
+    "", "Un saludo,", "Equipo Vilafincas",
   ].join("\n");
 }
 

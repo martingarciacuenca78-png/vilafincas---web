@@ -8,7 +8,7 @@ import type { ChatMsg, DatosAsistente } from "@/lib/asistente";
 
 type Fase = "chat" | "consentimiento" | "guardando" | "guardado";
 
-const SALUDO = "¡Hola! Soy el asistente virtual de VILAFINCAS. ¿Estás pensando en vender tu vivienda? Cuéntame en qué zona está y te ayudo a dar el primer paso.";
+const SALUDO = "¡Hola! Soy el asistente virtual de Vilafincas. ¿Estás pensando en vender tu vivienda? Cuéntame en qué zona está y te ayudo a dar el primer paso.";
 const SUGERENCIAS = ["Quiero vender mi piso", "¿Cuánto vale mi casa?", "¿Cuánto tarda en venderse?"];
 
 /** Chat de IA 24/7 para propietarios. Se monta en toda la web salvo en el panel. */
@@ -119,7 +119,7 @@ export default function Asistente() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || "No hemos podido guardar tus datos.");
       setFase("guardado");
-      setMsgs((m) => [...m, { role: "assistant", content: `¡Perfecto, ${datos.nombre.split(" ")[0]}! Ya tenemos tu solicitud de valoración gratuita. Un agente de VILAFINCAS te llamará muy pronto. Si tienes cualquier otra duda, pregúntame.` }]);
+      setMsgs((m) => [...m, { role: "assistant", content: `¡Perfecto, ${datos.nombre.split(" ")[0]}! Ya tenemos tu solicitud de valoración gratuita. Un agente de Vilafincas te llamará muy pronto. Si tienes cualquier otra duda, pregúntame.` }]);
     } catch (e) {
       setFase("consentimiento");
       setAviso(e instanceof Error ? e.message : "No hemos podido guardar tus datos.");
@@ -149,11 +149,11 @@ export default function Asistente() {
         </button>
       )}
       {open && (
-        <section className={s.panel} role="dialog" aria-label="Asistente virtual de VILAFINCAS">
+        <section className={s.panel} role="dialog" aria-label="Asistente virtual de Vilafincas">
           <header className={s.head}>
             <div className={s.avatar} aria-hidden>V</div>
             <div className={s.title}>
-              <b>Asistente VILAFINCAS</b>
+              <b>Asistente Vilafincas</b>
               <span><i className={s.online} /> Disponible 24 h · respuesta con IA</span>
             </div>
             <button className={s.close} onClick={() => setOpen(false)} aria-label="Cerrar el chat">×</button>
@@ -188,13 +188,13 @@ export default function Asistente() {
                   <dt>Plazo</dt><dd>{datos.plazo}</dd>
                 </dl>
                 <p className={s.rgpd}>
-                  Responsable: VILAFINCAS. Finalidad: contactarte para valorar tu vivienda y ayudarte a venderla.
+                  Responsable: Vilafincas. Finalidad: contactarte para valorar tu vivienda y ayudarte a venderla.
                   Base legal: tu consentimiento. Conservamos los datos mientras dure la gestión o hasta que pidas borrarlos.
                   Puedes ejercer tus derechos de acceso, rectificación, supresión y otros escribiéndonos. <Link href="/privacidad" target="_blank">Más información</Link>
                 </p>
                 <label className={s.check}>
                   <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
-                  <span>Acepto la política de privacidad y que VILAFINCAS me contacte por teléfono, WhatsApp o email sobre la valoración.</span>
+                  <span>Acepto la política de privacidad y que Vilafincas me contacte por teléfono, WhatsApp o email sobre la valoración.</span>
                 </label>
                 <div className={s.cardBtns}>
                   <button className={s.primary} disabled={!acepto || fase === "guardando"} onClick={confirmar}>

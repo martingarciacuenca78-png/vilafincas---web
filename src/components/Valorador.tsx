@@ -105,7 +105,7 @@ export default function Valorador({ referido }: { referido?: string } = {}) {
           </>
         )}
         <p className="vres-next"><b>{d.nombre.trim()}, te llamaremos en menos de 24 horas</b> para afinar el precio con una visita gratuita y sin compromiso.</p>
-        {tel && <a className="btn full" href={`tel:${tel}`}>Llamar ahora a VILAFINCAS</a>}
+        {tel && <a className="btn full" href={`tel:${tel}`}>Llamar ahora a Vilafincas</a>}
         {SITE.whatsapp && <a className="btn ghost full" style={{ marginTop: 10 }} href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Hola, acabo de hacer la valoración online de mi vivienda en " + d.municipio + ".")}`}>Escribir por WhatsApp</a>}
       </div>
     );
@@ -188,7 +188,7 @@ export default function Valorador({ referido }: { referido?: string } = {}) {
           <input id="v-mail" type="email" autoComplete="email" value={d.email} onChange={(e) => set({ email: e.target.value })} />
           <label className="chk">
             <input type="checkbox" checked={d.consentimiento} onChange={(e) => set({ consentimiento: e.target.checked })} />
-            <span>Acepto la política de privacidad y que VILAFINCAS me contacte por teléfono, WhatsApp o email sobre mi valoración.</span>
+            <span>Acepto la política de privacidad y que Vilafincas me contacte por teléfono, WhatsApp o email sobre mi valoración.</span>
           </label>
         </>
       )}

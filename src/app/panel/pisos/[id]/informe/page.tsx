@@ -8,7 +8,7 @@ import PanelNav from "../../../PanelNav";
 import { guardarOpinion } from "../../informe-actions";
 import { AccionesInforme, AjustesInforme } from "./InformeUI";
 
-export const metadata: Metadata = { title: "Informe al propietario · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Informe al propietario · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function InformePropietario({ params }: PageProps<"/panel/pisos/[id]/informe">) {
