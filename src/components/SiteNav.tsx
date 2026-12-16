@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import Logo from "@/components/Logo";
 
 const LINKS = [
   { href: "/pisos", label: "Comprar" },
@@ -25,7 +26,7 @@ export default function SiteNav() {
   }, []);
   return (
     <nav className={`sitenav${solid || open ? " solid" : ""}${open ? " open" : ""}`} aria-label="Principal">
-      <Link href="/" className="brand">VILA<span>FINCAS</span></Link>
+      <Link href="/" className="brand"><Logo /></Link>
       <button className="burger" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
         <span className="sr">Menú</span><i /><i /><i />
       </button>

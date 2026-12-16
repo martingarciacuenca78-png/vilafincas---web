@@ -69,7 +69,7 @@ export const busquedaUtil = (b: Busqueda) =>
 export function textoWhatsApp(nombre: string, p: PisoCruce, url: string): string {
   const precio = p.precio ? `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 }).format(p.precio)} €` : "precio a consultar";
   const datos = [p.habitaciones ? `${p.habitaciones} hab.` : null, p.m2 ? `${p.m2} m²` : null].filter(Boolean).join(", ");
-  return `Hola ${nombre.split(" ")[0]}, soy de VILAFINCAS. Tengo un piso que creo que te puede encajar: ${p.titulo} en ${p.barrio ? `${p.barrio}, ` : ""}${p.municipio}${datos ? ` (${datos})` : ""} por ${precio}. Aquí lo tienes: ${url}\n¿Te gustaría verlo?`;
+  return `Hola ${nombre.split(" ")[0]}, soy de Vilafincas. Tengo un piso que creo que te puede encajar: ${p.titulo} en ${p.barrio ? `${p.barrio}, ` : ""}${p.municipio}${datos ? ` (${datos})` : ""} por ${precio}. Aquí lo tienes: ${url}\n¿Te gustaría verlo?`;
 }
 export const waLink = (tel: string, texto: string) => {
   const t = tel.replace(/[^\d+]/g, "");

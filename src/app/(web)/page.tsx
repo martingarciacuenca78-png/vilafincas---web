@@ -62,7 +62,7 @@ export default async function Home() {
             </div>
             <Link href="/pisos" className="btn ghost dark">Ver todos los pisos <Icon name="arrow" size={18} /></Link>
           </Reveal>
-          {ejemplos && <p className="ej-note">Estos pisos son <b>ejemplos</b> para mostrar cómo quedará la web. Se sustituirán por las viviendas reales de VILAFINCAS.</p>}
+          {ejemplos && <p className="ej-note">Estos pisos son <b>ejemplos</b> para mostrar cómo quedará la web. Se sustituirán por las viviendas reales de Vilafincas.</p>}
           <div className="pgrid">
             {destacados.map((p, i) => (
               <Reveal key={p.id} delay={(i % 3) * 110}><PisoCard p={p} /></Reveal>
@@ -78,7 +78,7 @@ export default async function Home() {
       <section className="sec light metodo">
         <div className="wrap">
           <Reveal>
-            <p className="kicker dark">Por qué VILAFINCAS</p>
+            <p className="kicker dark">Por qué Vilafincas</p>
             <h2>Una inmobiliaria de barrio, <em>con método.</em></h2>
             <p className="sub">Compres o vendas, sabrás qué estamos haciendo y por qué.</p>
           </Reveal>

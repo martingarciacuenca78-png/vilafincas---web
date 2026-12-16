@@ -55,7 +55,7 @@ export default function DossierBar({ enlace, telefonoPropietario, emailPropietar
     ? `https://wa.me/${tel.length === 9 ? `34${tel}` : tel}?text=${encodeURIComponent(`Hola ${nombre ?? ""}, como le comenté, aquí tiene el plan de venta de su vivienda: ${enlace}`)}`
     : null;
   const mail = enlace && emailPropietario
-    ? `mailto:${emailPropietario}?subject=${encodeURIComponent("Plan de venta de su vivienda · VILAFINCAS")}&body=${encodeURIComponent(`Hola ${nombre ?? ""},\n\nComo le comenté, aquí tiene el plan de venta de su vivienda:\n${enlace}\n\nUn saludo,\nVILAFINCAS`)}`
+    ? `mailto:${emailPropietario}?subject=${encodeURIComponent("Plan de venta de su vivienda · Vilafincas")}&body=${encodeURIComponent(`Hola ${nombre ?? ""},\n\nComo le comenté, aquí tiene el plan de venta de su vivienda:\n${enlace}\n\nUn saludo,\nVilafincas`)}`
     : null;
 
   return (

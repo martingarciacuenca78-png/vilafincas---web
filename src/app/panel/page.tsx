@@ -4,7 +4,7 @@ import { ESTADOS, ESTADO_LABEL, requireSession, supabaseAdmin, type Estado } fro
 import PanelNav from "./PanelNav";
 import LeadEditor from "./LeadEditor";
 
-export const metadata: Metadata = { title: "Contactos · VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Contactos · Vilafincas", robots: { index: false, follow: false } };
 // Página privada que depende de la sesión: se genera en cada visita.
 export const instant = false;
 

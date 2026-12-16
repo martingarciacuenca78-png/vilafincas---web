@@ -35,8 +35,8 @@ function plantilla(l: LeadSeg, cuerpo: string): string {
   const baja = `${siteUrl()}/baja?t=${l.baja_token}`;
   return `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.55;color:#1d1d1f;max-width:560px">
 ${cuerpo}
-<p style="margin-top:24px">Un saludo,<br><b>Equipo VILAFINCAS</b><br>Viladecans · Barcelona${tel ? `<br>📞 <a href="tel:${esc(tel.replace(/\s/g, ""))}">${esc(tel)}</a>` : ""}</p>
-<p style="margin-top:28px;font-size:12px;color:#888">Recibes este email porque pediste una valoración de tu vivienda en VILAFINCAS.
+<p style="margin-top:24px">Un saludo,<br><b>Equipo Vilafincas</b><br>Viladecans · Barcelona${tel ? `<br>📞 <a href="tel:${esc(tel.replace(/\s/g, ""))}">${esc(tel)}</a>` : ""}</p>
+<p style="margin-top:28px;font-size:12px;color:#888">Recibes este email porque pediste una valoración de tu vivienda en Vilafincas.
 Si no quieres más emails, <a href="${baja}" style="color:#888">date de baja aquí</a>.</p>
 </div>`;
 }
@@ -49,7 +49,7 @@ export function contenido(paso: Paso, l: LeadSeg): { subject: string; html: stri
     return {
       subject: "Hemos recibido tu solicitud de valoración",
       html: plantilla(l, `<p>Hola ${n},</p>
-<p>Gracias por confiar en VILAFINCAS. Hemos recibido tu solicitud para valorar tu ${vivienda} en ${zona}.</p>
+<p>Gracias por confiar en Vilafincas. Hemos recibido tu solicitud para valorar tu ${vivienda} en ${zona}.</p>
 <p><b>Qué pasa ahora:</b></p>
 <ol>
 <li>Te llamaremos en horario laboral para conocer tu vivienda y resolver tus dudas.</li>

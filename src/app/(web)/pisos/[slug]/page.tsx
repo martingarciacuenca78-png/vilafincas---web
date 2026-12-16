@@ -22,9 +22,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/pisos/[slug]">): Promise<Metadata> {
   const p = await getPisoWeb((await params).slug);
-  if (!p) return { title: "Vivienda no encontrada · VILAFINCAS" };
+  if (!p) return { title: "Vivienda no encontrada · Vilafincas" };
   const desc = `${p.tipo} en ${lugarTxt(p)} · ${precioTxt(p)}${p.m2 ? ` · ${p.m2} m²` : ""}${p.habitaciones ? ` · ${p.habitaciones} hab.` : ""}`;
-  return { title: `${p.titulo} · ${p.municipio} · VILAFINCAS`, description: desc, openGraph: { title: p.titulo, description: desc, images: p.fotos.slice(0, 1) } };
+  return { title: `${p.titulo} · ${p.municipio} · Vilafincas`, description: desc, openGraph: { title: p.titulo, description: desc, images: p.fotos.slice(0, 1) } };
 }
 
 async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] }) {

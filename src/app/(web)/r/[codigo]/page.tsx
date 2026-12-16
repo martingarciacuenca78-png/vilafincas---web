@@ -8,8 +8,8 @@ import { PHOTOS } from "@/lib/photos";
 import { codigoValido, recomendadorPorCodigo } from "@/lib/referidos";
 
 export const metadata: Metadata = {
-  title: "Te han recomendado VILAFINCAS · Inmobiliaria en Viladecans",
-  description: "Alguien de confianza te recomienda VILAFINCAS para vender o comprar tu vivienda. Calcula gratis cuánto vale tu casa.",
+  title: "Te han recomendado Vilafincas · Inmobiliaria en Viladecans",
+  description: "Alguien de confianza te recomienda Vilafincas para vender o comprar tu vivienda. Calcula gratis cuánto vale tu casa.",
   robots: { index: false, follow: false },
 };
 export const instant = false;
@@ -38,7 +38,7 @@ export default async function Recomendado({ params }: PageProps<"/r/[codigo]">) 
         <div className="shade" />
         <div className="wrap val-grid">
           <Reveal className="val-copy">
-            <p className="kicker">{quien ? `🤝 ${quien} te recomienda VILAFINCAS` : "🤝 Te han recomendado VILAFINCAS"}</p>
+            <p className="kicker">{quien ? `🤝 ${quien} te recomienda Vilafincas` : "🤝 Te han recomendado Vilafincas"}</p>
             <h1>Vende tu casa con quien <em>ya ha confiado</em> en nosotros.</h1>
             <p>Somos una inmobiliaria de Viladecans y trabajamos en toda el área de Barcelona. Descubre en un minuto cuánto vale tu vivienda, gratis y sin compromiso.</p>
             <ul className="ticks">

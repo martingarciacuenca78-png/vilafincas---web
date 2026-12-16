@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { darDeBaja } from "./actions";
+import Logo from "@/components/Logo";
 
-export const metadata: Metadata = { title: "Darse de baja · VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Darse de baja · Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 // Pide confirmar con un botón: así los antivirus que abren enlaces no dan de baja a nadie sin querer.
@@ -12,7 +13,7 @@ export default async function Baja({ searchParams }: PageProps<"/baja">) {
   return (
     <main className="panel-login">
       <div className="panel-card">
-        <p className="brand">VILA<span>FINCAS</span></p>
+        <p className="brand"><Logo /></p>
         {estado === "ok" ? (
           <>
             <h1>Listo</h1>

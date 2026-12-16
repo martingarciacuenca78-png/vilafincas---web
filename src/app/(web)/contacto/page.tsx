@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Contacto · VILAFINCAS, inmobiliaria en Viladecans",
+  title: "Contacto · Vilafincas, inmobiliaria en Viladecans",
   description: "Escríbenos para comprar o vender tu vivienda en Viladecans y el área de Barcelona.",
 };
 

@@ -5,7 +5,7 @@ import { ESTADOS_MSG, ESTADO_MSG_LABEL, MOTIVOS, type EstadoMsg, type Motivo } f
 import PanelNav from "../PanelNav";
 import MensajeEditor from "./MensajeEditor";
 
-export const metadata: Metadata = { title: "Mensajes · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Mensajes · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 type Row = {

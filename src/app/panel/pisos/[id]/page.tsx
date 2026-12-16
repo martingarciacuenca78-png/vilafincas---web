@@ -17,7 +17,7 @@ import DocList from "../../DocList";
 import { DocumentoForm } from "../../extras-ui";
 import type { Documento } from "@/lib/extras";
 
-export const metadata: Metadata = { title: "Editar piso · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Editar piso · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function EditarPiso({ params, searchParams }: PageProps<"/panel/pisos/[id]">) {

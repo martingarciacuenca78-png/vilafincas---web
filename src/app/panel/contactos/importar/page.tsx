@@ -4,7 +4,7 @@ import { requireSession } from "@/lib/admin";
 import PanelNav from "../../PanelNav";
 import { ImportarForm } from "../../extras-ui";
 
-export const metadata: Metadata = { title: "Importar contactos · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Importar contactos · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function Importar() {

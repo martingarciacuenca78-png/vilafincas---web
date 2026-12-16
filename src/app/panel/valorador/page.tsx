@@ -7,7 +7,7 @@ import { euros } from "@/lib/valorador";
 import PanelNav from "../PanelNav";
 import { guardarPrecios } from "../valorador-actions";
 
-export const metadata: Metadata = { title: "Valorador · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Valorador · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 type Precio = { municipio: string; eur_m2: number; fuente: string | null; updated_at: string };

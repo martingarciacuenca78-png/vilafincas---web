@@ -173,7 +173,7 @@ export function analizar(e: EmailPortal): { tipo: "consulta"; consulta: Consulta
 
 /** Script de Google Apps Script que revisa el Gmail cada 5 minutos y envía al panel los emails de los portales. */
 export function scriptGmail(url: string, secreto: string): string {
-  return `// VILAFINCAS · Radar de portales (pegar en script.google.com)
+  return `// Vilafincas · Radar de portales (pegar en script.google.com)
 const URL_RADAR = ${JSON.stringify(url)};
 const CLAVE = ${JSON.stringify(secreto)};
 const BUSQUEDA = 'from:(idealista.com OR fotocasa.es OR habitaclia.com OR pisos.com OR milanuncios.com) newer_than:3d -label:vf-radar';

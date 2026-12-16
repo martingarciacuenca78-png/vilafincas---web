@@ -69,7 +69,7 @@ export default function ContactForm({ piso, pisoTitulo }: { piso?: string; pisoT
       <textarea id="c-msg" rows={4} value={m.mensaje} onChange={(e) => set({ mensaje: e.target.value })} placeholder="Cuéntanos qué buscas: zona, habitaciones, presupuesto…" />
       <label className="chk">
         <input type="checkbox" checked={m.consentimiento} onChange={(e) => set({ consentimiento: e.target.checked })} />
-        <span>Acepto la política de privacidad y que VILAFINCAS me contacte por teléfono, WhatsApp o email sobre mi consulta.</span>
+        <span>Acepto la política de privacidad y que Vilafincas me contacte por teléfono, WhatsApp o email sobre mi consulta.</span>
       </label>
       <div className="err" role="alert">{err}</div>
       <button type="submit" className="btn full" disabled={sending}>{sending ? "Enviando…" : m.motivo === "visita" ? "Pedir una visita" : "Enviar mensaje"}</button>

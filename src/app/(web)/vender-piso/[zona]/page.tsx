@@ -14,8 +14,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/vender-piso/[zona]">): Promise<Metadata> {
   const z = zonaSeo((await params).zona);
-  if (!z) return { title: "Zona no encontrada · VILAFINCAS" };
-  const title = `Vender piso en ${z.nombre} · Valoración gratis · VILAFINCAS`;
+  if (!z) return { title: "Zona no encontrada · Vilafincas" };
+  const title = `Vender piso en ${z.nombre} · Valoración gratis · Vilafincas`;
   const description = `¿Quieres vender tu piso o casa en ${z.nombre}? Te decimos lo que vale con ventas reales de tu zona. Valoración gratuita y sin compromiso.`;
   return { title, description, alternates: { canonical: `/vender-piso/${z.slug}` }, openGraph: { title, description } };
 }

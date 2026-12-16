@@ -7,7 +7,7 @@ import { ESTADOS_RADAR, scriptGmail, type EstadoRadar } from "@/lib/radar";
 import PanelNav from "../PanelNav";
 import { estadoRadar, radarAlCRM } from "../radar-actions";
 
-export const metadata: Metadata = { title: "Radar · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Radar · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 type Anuncio = {

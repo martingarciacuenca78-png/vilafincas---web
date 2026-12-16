@@ -68,7 +68,7 @@ export function RecomendadoForm({ codigo, quien }: { codigo: string | null; quie
       <textarea id="r-msg" rows={3} maxLength={1500} value={d.mensaje} onChange={(e) => set({ mensaje: e.target.value })} />
       <label className="chk">
         <input type="checkbox" checked={d.consentimiento} onChange={(e) => set({ consentimiento: e.target.checked })} />
-        <span>Acepto la <Link href="/privacidad">política de privacidad</Link> y que VILAFINCAS me contacte por teléfono, WhatsApp o email{quien ? `, y que sepa que he llegado recomendado por ${quien}` : ""}.</span>
+        <span>Acepto la <Link href="/privacidad">política de privacidad</Link> y que Vilafincas me contacte por teléfono, WhatsApp o email{quien ? `, y que sepa que he llegado recomendado por ${quien}` : ""}.</span>
       </label>
       <div className="err" role="alert">{err}</div>
       <button type="submit" className="btn full" disabled={sending}>{sending ? "Enviando…" : "Quiero que me llaméis"}</button>
@@ -133,7 +133,7 @@ export function RecomiendaForm() {
       </div>
       <label className="chk">
         <input type="checkbox" checked={d.consentimiento} onChange={(e) => set({ consentimiento: e.target.checked })} />
-        <span>Acepto las condiciones del programa y la <Link href="/privacidad">política de privacidad</Link>, y que VILAFINCAS me contacte para entregarme la recompensa.</span>
+        <span>Acepto las condiciones del programa y la <Link href="/privacidad">política de privacidad</Link>, y que Vilafincas me contacte para entregarme la recompensa.</span>
       </label>
       <div className="err" role="alert">{err}</div>
       <button type="submit" className="btn full" disabled={sending}>{sending ? "Creando tu enlace…" : "Quiero mi enlace"}</button>

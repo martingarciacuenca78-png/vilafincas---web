@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import { siteUrl } from "@/lib/email";
 import "./globals.css";
 import Asistente from "@/components/Asistente";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const display = Plus_Jakarta_Sans({ variable: "--font-display", subsets: ["latin"], weight: ["500", "600", "700"] });
+// Tipografía del manual de marca (mayo 2020): Montserrat Bold para titulares y Regular para texto.
+const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
-  title: "VILAFINCAS · Inmobiliaria en Viladecans y Barcelona",
+  title: "Vilafincas · Inmobiliaria en Viladecans y Barcelona",
   description: "Compra y venta de viviendas en Viladecans y el área de Barcelona.",
   metadataBase: new URL(siteUrl()),
-  openGraph: { siteName: "VILAFINCAS", locale: "es_ES", type: "website" },
+  openGraph: { siteName: "Vilafincas", locale: "es_ES", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${inter.variable} ${display.variable}`}>
+    <html lang="es" className={montserrat.variable}>
       <body>
         {children}
         <Asistente />

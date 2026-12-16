@@ -11,7 +11,7 @@ export const enlaceReferido = (codigo: string) => `${siteUrl()}/r/${codigo}`;
 
 /** Texto que la persona que recomienda reenvía a sus conocidos. */
 export const textoCompartir = (codigo: string) =>
-  `Si estás pensando en vender (o comprar) una vivienda, te recomiendo VILAFINCAS, en Viladecans. Te ayudan con todo y puedes saber gratis cuánto vale tu casa aquí: ${enlaceReferido(codigo)}`;
+  `Si estás pensando en vender (o comprar) una vivienda, te recomiendo Vilafincas, en Viladecans. Te ayudan con todo y puedes saber gratis cuánto vale tu casa aquí: ${enlaceReferido(codigo)}`;
 
 export function textoInvitacion(a: Ajustes, nombre: string, codigo: string): string {
   return (a.mensaje?.trim() || MENSAJE_DEFECTO)

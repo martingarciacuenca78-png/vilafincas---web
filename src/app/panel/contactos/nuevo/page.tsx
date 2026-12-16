@@ -5,7 +5,7 @@ import { listUsuarios } from "@/lib/crm";
 import PanelNav from "../../PanelNav";
 import { ContactoForm } from "../../crm-ui";
 
-export const metadata: Metadata = { title: "Nuevo contacto · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Nuevo contacto · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function NuevoContacto() {

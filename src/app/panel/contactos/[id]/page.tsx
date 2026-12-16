@@ -24,7 +24,7 @@ import { borrarActividad, borrarContacto } from "../../crm-actions";
 import { ApuntarRecomendacion, InvitarReferidos } from "../../referidos-ui";
 import { ESTADOS_RECOMPENSA, enlaceReferido, getAjustes, textoInvitacion, type EstadoRecompensa } from "@/lib/referidos";
 
-export const metadata: Metadata = { title: "Ficha · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Ficha · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 type Lead = { id: string; created_at: string; tipo: string; municipio: string; cp: string; plazo: string; anunciada: string; puntuacion: number; estado: Estado; notas: string | null };

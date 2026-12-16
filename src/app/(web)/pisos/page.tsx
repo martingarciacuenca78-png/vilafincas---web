@@ -7,7 +7,7 @@ import { type Piso } from "@/lib/pisos";
 import { getPisosWeb } from "@/lib/pisos-data";
 
 export const metadata: Metadata = {
-  title: "Pisos en venta en Viladecans, Gavà, Castelldefels y Barcelona · VILAFINCAS",
+  title: "Pisos en venta en Viladecans, Gavà, Castelldefels y Barcelona · Vilafincas",
   description: "Pisos, áticos y casas en venta en el Baix Llobregat y el área de Barcelona.",
 };
 
@@ -36,7 +36,7 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/pisos">[
       <section className="sec light list-sec">
         <div className="wrap">
           <p className="count">{lista.length === 1 ? "1 vivienda" : `${lista.length} viviendas`}{f.municipio ? ` en ${f.municipio}` : ""}</p>
-          {ejemplos && <p className="ej-note">Estos pisos son <b>ejemplos</b> para mostrar cómo quedará la web. Se sustituirán por las viviendas reales de VILAFINCAS.</p>}
+          {ejemplos && <p className="ej-note">Estos pisos son <b>ejemplos</b> para mostrar cómo quedará la web. Se sustituirán por las viviendas reales de Vilafincas.</p>}
           {lista.length ? (
             <div className="pgrid">{lista.map((p, i) => <PisoCard key={p.id} p={p} priority={i < 3} />)}</div>
           ) : (

@@ -6,7 +6,7 @@ import PanelNav from "../PanelNav";
 import { PlantillaForm } from "../extras-ui";
 import { borrarPlantilla } from "../extras-actions";
 
-export const metadata: Metadata = { title: "Plantillas · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Plantillas · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function Plantillas() {

@@ -4,7 +4,7 @@ import { avisoSQL, type Usuario } from "@/lib/crm";
 import PanelNav from "../PanelNav";
 import { EditarUsuarioForm, MiPasswordForm, NuevoUsuarioForm } from "../crm-ui";
 
-export const metadata: Metadata = { title: "Equipo · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Equipo · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function Equipo() {

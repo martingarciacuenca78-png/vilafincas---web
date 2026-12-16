@@ -3,15 +3,15 @@
 /* Si la página tiene el botón flotante "¿Vendes?", el chat se coloca encima. */
 :global(body:has(.floatsell)) .root{--va-bottom:86px}
 
-.launch{position:fixed;right:20px;bottom:var(--va-bottom);z-index:60;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--acc2),var(--acc));box-shadow:0 18px 40px #e2733d66,0 0 0 1px #ffffff33 inset;transition:transform .25s}
+.launch{position:fixed;right:20px;bottom:var(--va-bottom);z-index:60;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--acc2),var(--acc));box-shadow:0 18px 40px #ff681d66,0 0 0 1px #ffffff33 inset;transition:transform .25s}
 .launch:hover{transform:translateY(-3px) scale(1.04)}
 .dot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#35d07f;border:2px solid #fff}
 
-.teaser{position:fixed;right:20px;bottom:calc(var(--va-bottom) + 74px);z-index:60;max-width:260px;text-align:left;padding:14px 34px 14px 16px;border-radius:18px 18px 4px 18px;border:1px solid var(--line);background:#fff;color:var(--ink);font:14px/1.45 var(--sans);box-shadow:0 18px 40px #0d0b1433;cursor:pointer;animation:pop .4s ease-out}
+.teaser{position:fixed;right:20px;bottom:calc(var(--va-bottom) + 74px);z-index:60;max-width:260px;text-align:left;padding:14px 34px 14px 16px;border-radius:18px 18px 4px 18px;border:1px solid var(--line);background:#fff;color:var(--ink);font:14px/1.45 var(--sans);box-shadow:0 18px 40px #18151d33;cursor:pointer;animation:pop .4s ease-out}
 .teaser b{display:block;margin-bottom:2px}
 .teaserX{position:absolute;top:4px;right:10px;font-size:20px;color:var(--muted)}
 
-.panel{position:fixed;right:20px;bottom:20px;z-index:70;width:min(400px,calc(100vw - 24px));height:min(640px,calc(100dvh - 40px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--ivory);box-shadow:0 40px 90px -20px #0d0b14aa,0 0 0 1px #0d0b141a;animation:pop .3s ease-out}
+.panel{position:fixed;right:20px;bottom:20px;z-index:70;width:min(400px,calc(100vw - 24px));height:min(640px,calc(100dvh - 40px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--ivory);box-shadow:0 40px 90px -20px #18151daa,0 0 0 1px #18151d1a;animation:pop .3s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 
 .head{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;background:var(--ink);color:var(--ivory)}
@@ -24,7 +24,7 @@
 .close:hover{background:#ffffff26}
 
 .list{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
-.legal{margin:0 0 4px;font-size:12px;line-height:1.45;color:var(--muted);background:#0d0b140a;border-radius:12px;padding:8px 12px;max-width:none}
+.legal{margin:0 0 4px;font-size:12px;line-height:1.45;color:var(--muted);background:#18151d0a;border-radius:12px;padding:8px 12px;max-width:none}
 .legal a,.rgpd a{color:var(--acc)}
 .msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
 .bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
@@ -36,9 +36,9 @@
 
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .chips button{border:1.5px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:7px 13px;font:600 13.5px var(--sans);cursor:pointer}
-.chips button:hover{background:#e2733d14}
+.chips button:hover{background:#ff681d14}
 
-.card{background:#fff;border:1.5px solid var(--acc2);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #e2733d22}
+.card{background:#fff;border:1.5px solid var(--acc2);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #ff681d22}
 .card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14px}
 .card dt{color:var(--muted)}
 .card dd{margin:0;font-weight:600}

@@ -19,15 +19,15 @@ export const VIAS = { valorador: "Valorador de su enlace", formulario: "Formular
 export type Ajustes = { recompensa: string | null; bases: string | null; mensaje: string | null };
 
 /** Plantilla de bases con huecos entre [corchetes]: la agencia decide la recompensa y las condiciones. */
-export const BASES_PLANTILLA = `1. Puede participar cualquier persona mayor de edad, sea o no cliente de VILAFINCAS.
-2. La recomendación cuenta cuando la persona recomendada contacta con VILAFINCAS a través de tu enlace personal [o dice tu nombre al llamarnos] y [no estaba ya en contacto con nosotros].
+export const BASES_PLANTILLA = `1. Puede participar cualquier persona mayor de edad, sea o no cliente de Vilafincas.
+2. La recomendación cuenta cuando la persona recomendada contacta con Vilafincas a través de tu enlace personal [o dice tu nombre al llamarnos] y [no estaba ya en contacto con nosotros].
 3. Recompensa: [describe la recompensa, p. ej. tipo y valor del cheque regalo].
 4. Se entrega cuando [se firme la escritura de compraventa / se firme el encargo de venta] de la vivienda de la persona recomendada, en un plazo de [X días].
 5. [Límites: p. ej. una recompensa por cada vivienda vendida, no canjeable por otra cosa…]
-6. VILAFINCAS puede cambiar o terminar el programa avisándolo en esta página. Las recomendaciones ya registradas mantienen las condiciones con las que se hicieron.
+6. Vilafincas puede cambiar o terminar el programa avisándolo en esta página. Las recomendaciones ya registradas mantienen las condiciones con las que se hicieron.
 7. Tus datos y los de la persona recomendada se usan solo para gestionar el programa, según nuestra política de privacidad.`;
 
-export const MENSAJE_DEFECTO = `¡Hola {nombre}! Muchas gracias por confiar en VILAFINCAS 😊
+export const MENSAJE_DEFECTO = `¡Hola {nombre}! Muchas gracias por confiar en Vilafincas 😊
 Si conoces a alguien que quiera vender (o comprar) una vivienda, recomiéndanos con tu enlace personal:
 {enlace}
 Si al final cerramos su operación, te llevas {recompensa} como agradecimiento. ¡Gracias!`;

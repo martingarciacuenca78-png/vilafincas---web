@@ -9,7 +9,7 @@ import { PHOTOS } from "@/lib/photos";
 import { ZONAS } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Quiénes somos · VILAFINCAS, inmobiliaria en Viladecans",
+  title: "Quiénes somos · Vilafincas, inmobiliaria en Viladecans",
   description: "Inmobiliaria con oficina en Viladecans que compra y vende viviendas en el Baix Llobregat y el área de Barcelona.",
 };
 
@@ -27,7 +27,7 @@ export default function QuienesSomos() {
         <div className="hero-copy">
           <p className="kicker">Quiénes somos</p>
           <h1>Una inmobiliaria <em>de Viladecans</em>, para todo Barcelona.</h1>
-          <p className="lead">En VILAFINCAS ayudamos a familias a comprar y vender su casa con tranquilidad. Trabajamos con método, con datos reales del mercado y con trato cercano, como nos gustaría que nos trataran a nosotros.</p>
+          <p className="lead">En Vilafincas ayudamos a familias a comprar y vender su casa con tranquilidad. Trabajamos con método, con datos reales del mercado y con trato cercano, como nos gustaría que nos trataran a nosotros.</p>
           <div className="ctas">
             <Link href="/pisos" className="btn">Ver pisos en venta</Link>
             <Link href="/contacto" className="btn ghost">Hablar con nosotros</Link>
@@ -67,7 +67,7 @@ export default function QuienesSomos() {
           <Reveal className="zonas-copy">
             <p className="kicker dark">Nuestro equipo</p>
             <h2>Personas que <em>conocen tu barrio</em>.</h2>
-            <div className="ph">Aquí irán las fotos y nombres del equipo de VILAFINCAS, con su permiso. No pondremos personas ni historias inventadas.</div>
+            <div className="ph">Aquí irán las fotos y nombres del equipo de Vilafincas, con su permiso. No pondremos personas ni historias inventadas.</div>
             <div className="chips">{ZONAS.map((z) => <span key={z}>{z}</span>)}</div>
           </Reveal>
           <Reveal className="zonas-photo" delay={150}>

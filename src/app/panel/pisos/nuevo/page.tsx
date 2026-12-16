@@ -5,7 +5,7 @@ import { isLoggedIn } from "@/lib/admin";
 import PanelNav from "../../PanelNav";
 import PisoForm from "../PisoForm";
 
-export const metadata: Metadata = { title: "Nuevo piso · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Nuevo piso · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function NuevoPiso() {

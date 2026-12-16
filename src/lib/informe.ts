@@ -45,7 +45,7 @@ export async function informeSemanal(db: SupabaseClient, leads: LeadSeg[], ahora
     subject: `Informe semanal: ${semana.length} propietario${semana.length === 1 ? "" : "s"} nuevo${semana.length === 1 ? "" : "s"}${calientes ? ` (🔥 ${calientes})` : ""}`,
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111;max-width:560px">
 <h2 style="margin:0 0 4px">Informe semanal de marketing</h2>
-<p style="margin:0 0 16px;color:#555">Últimos 7 días · VILAFINCAS</p>
+<p style="margin:0 0 16px;color:#555">Últimos 7 días · Vilafincas</p>
 <p style="font-size:28px;margin:0"><b>${semana.length}</b> propietarios nuevos</p>
 <p style="margin:4px 0 16px;color:#555">${tendencia}</p>
 <table cellpadding="6" style="border-collapse:collapse;width:100%">

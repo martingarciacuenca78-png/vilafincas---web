@@ -14,7 +14,7 @@ import DossierBar from "@/components/DossierBar";
 import PanelNav from "../../../PanelNav";
 import { guardarDossier } from "../../dossier-actions";
 
-export const metadata: Metadata = { title: "Dossier de captación · Panel VILAFINCAS", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Dossier de captación · Panel Vilafincas", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function DossierPanel({ params, searchParams }: PageProps<"/panel/contactos/[id]/dossier">) {

@@ -6,8 +6,8 @@ import { supabaseAdmin, supabaseReady } from "@/lib/db";
 import { basesListas, getAjustes, type Ajustes } from "@/lib/referidos";
 
 export const metadata: Metadata = {
-  title: "Recomiéndanos y llévate un regalo · VILAFINCAS",
-  description: "¿Conoces a alguien que quiera vender su casa? Recomienda VILAFINCAS con tu enlace personal y llévate una recompensa si cerramos la operación.",
+  title: "Recomiéndanos y llévate un regalo · Vilafincas",
+  description: "¿Conoces a alguien que quiera vender su casa? Recomienda Vilafincas con tu enlace personal y llévate una recompensa si cerramos la operación.",
   alternates: { canonical: "/recomienda" },
 };
 export const instant = false;
