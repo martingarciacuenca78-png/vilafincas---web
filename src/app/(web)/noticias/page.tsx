@@ -23,7 +23,7 @@ export default function Noticias() {
       </header>
 
       <section className="sec light">
-        <div className="wrap ngrid">
+        <div className="wrap ngrid destacada">
           {NOTICIAS.map((n, i) => (
             <Reveal key={n.id} delay={(i % 3) * 100}>
               <NoticiaCard n={n} priority={i < 3} />

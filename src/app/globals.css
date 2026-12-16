@@ -903,3 +903,10 @@ details p{margin:12px 0 0;color:var(--muted);font-size:17px}
 .news-home .btn.ghost:hover,.nart-all:hover{background:#18151d0d}
 @media(max-width:1100px){.ngrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.ngrid{grid-template-columns:minmax(0,1fr)}.nart-head{padding:110px 0 120px}.nart-img{margin-top:-90px;border-radius:18px}}
+/* Primera noticia destacada a lo ancho en el listado */
+@media(min-width:1101px){
+  .ngrid.destacada>:first-child{grid-column:1/-1}
+  .ngrid.destacada>:first-child .ncard{flex-direction:row}
+  .ngrid.destacada>:first-child .ncard-img{flex:0 0 62%;aspect-ratio:16/8}
+  .ngrid.destacada>:first-child .ncard-t{align-self:center;font-size:clamp(26px,2.4vw,36px);padding:32px 40px}
+}
