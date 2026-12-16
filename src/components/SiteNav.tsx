@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/vender", label: "Vender" },
   { href: "/quienes-somos", label: "Quiénes somos" },
   { href: "/oficina", label: "Oficina 3D" },
+  { href: "/noticias", label: "Noticias" },
   { href: "/contacto", label: "Contacto" },
 ];
 

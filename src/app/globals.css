@@ -868,3 +868,30 @@ details p{margin:12px 0 0;color:var(--muted);font-size:17px}
 .ref-bases h2{font-size:clamp(26px,3vw,36px);margin-bottom:18px}
 .ref-bases p{margin-bottom:10px;color:var(--ink)}
 .sitefoot .lema{font:700 18px var(--display);color:var(--acc);margin:0 0 8px}
+
+/* ===== Noticias del mercado (/noticias y portada) ===== */
+.news-upd{font-size:14px;color:var(--mutedl);margin-top:14px}
+.news-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.news-list>.news-nota{grid-column:1/-1}
+.news-card{display:block;background:#fff;border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:20px;padding:clamp(22px,2.6vw,32px);box-shadow:0 30px 60px -36px #18151d55;text-decoration:none;color:inherit;scroll-margin-top:100px}
+.news-card p{max-width:none}
+.news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;color:var(--muted);margin-bottom:14px}
+.news-cat{background:#ff681d18;color:#c94a0c;font-weight:700;border-radius:999px;padding:4px 12px;font-size:12px;letter-spacing:.02em;text-transform:uppercase}
+.news-t{font-size:clamp(21px,1.9vw,26px);letter-spacing:-.02em;margin-bottom:12px}
+.news-claves{margin:0 0 16px;padding-left:20px;color:var(--ink)}
+.news-claves li{margin-bottom:6px}
+.news-claves li::marker{color:var(--acc)}
+.news-ti{background:var(--sand);border-radius:14px;padding:14px 16px;font-size:15px}
+.news-ti b{color:var(--acc)}
+.news-src{font-size:14px;font-weight:600;color:var(--acc);text-decoration:none}
+.news-src:hover{text-decoration:underline}
+.news-nota{font-size:14px;color:var(--muted);margin-top:8px}
+.news-home .btn.ghost{color:var(--ink)}
+.news-home .btn.ghost:hover{background:#18151d0d}
+.news-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.news-mini>*{height:100%}
+.news-card.mini{height:100%;transition:transform .3s,box-shadow .3s}
+.news-card.mini:hover{transform:translateY(-4px);box-shadow:0 36px 70px -34px #18151d77}
+.news-card.mini .news-t{font-size:clamp(19px,1.6vw,22px)}
+.news-card.mini p{font-size:15px;margin:0}
+@media(max-width:900px){.news-list,.news-mini{grid-template-columns:minmax(0,1fr)}}

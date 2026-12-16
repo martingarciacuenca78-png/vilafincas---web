@@ -11,6 +11,7 @@ import { PHOTOS } from "@/lib/photos";
 import { lugarTxt, precioTxt } from "@/lib/pisos";
 import { getPisosWeb } from "@/lib/pisos-data";
 import { ZONAS } from "@/lib/site";
+import { NOTICIAS, fechaNoticia } from "@/lib/noticias";
 
 const SERVICIOS = [
   { t: "Comprar con tranquilidad", icon: "key", img: PHOTOS.interior, href: "/pisos", cta: "Ver pisos en venta",
@@ -139,6 +140,30 @@ export default async function Home() {
               <span className="glare" aria-hidden="true" />
             </Tilt>
           </Reveal>
+        </div>
+      </section>
+
+      {/* NOTICIAS */}
+      <section className="sec light news-home">
+        <div className="wrap">
+          <Reveal className="sec-head">
+            <div>
+              <p className="kicker dark">Novedades</p>
+              <h2>Lo último del <em>mercado</em></h2>
+            </div>
+            <Link href="/noticias" className="btn ghost">Ver las 10 noticias del mes</Link>
+          </Reveal>
+          <div className="news-mini">
+            {NOTICIAS.slice(0, 3).map((n, i) => (
+              <Reveal key={n.id} delay={i * 120}>
+                <Link href={`/noticias#${n.id}`} className="news-card mini">
+                  <div className="news-meta"><span className="news-cat">{n.categoria}</span><time dateTime={n.fecha}>{fechaNoticia(n.fecha)}</time></div>
+                  <h3 className="news-t">{n.titulo}</h3>
+                  <p className="muted">{n.resumen}</p>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
