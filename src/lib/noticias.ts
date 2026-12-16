@@ -4,6 +4,8 @@
  * CÓMO CAMBIARLAS CADA MES
  * 1. Cambia EDICION (mes y año) y ACTUALIZADO (fecha del cambio).
  * 2. Sustituye la lista NOTICIAS por las 10 nuevas, de la más importante a la menos.
+ *    Cada una lleva una foto (Unsplash con licencia gratuita o propia) y un id único,
+ *    que es la dirección de su página: /noticias/<id>.
  * 3. Escribe titular y resumen con palabras propias (no copiar el texto de la noticia original)
  *    y enlaza siempre la fuente. Prioriza Catalunya, Barcelona y el Baix Llobregat.
  */
@@ -13,6 +15,8 @@ export type CategoriaNoticia = "Precios" | "Compraventas" | "Hipotecas" | "Alqui
 export type Noticia = {
   id: string;
   categoria: CategoriaNoticia;
+  /** Foto de portada de la noticia (Unsplash, licencia gratuita, o propia). */
+  foto: { src: string; alt: string };
   /** Fecha de la noticia original, AAAA-MM-DD. */
   fecha: string;
   titulo: string;
@@ -25,12 +29,15 @@ export type Noticia = {
   url: string;
 };
 
+const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80`;
+
 export const EDICION = "Diciembre 2026";
 export const ACTUALIZADO = "2026-12-16";
 
 export const NOTICIAS: Noticia[] = [
   {
     id: "precio-catalunya-t3-2026",
+    foto: { src: u("1719574235175-5c08886d24fc"), alt: "Vista aérea del Eixample de Barcelona" },
     categoria: "Precios",
     fecha: "2026-12-01",
     titulo: "La vivienda en Catalunya, en su precio más alto desde 2008",
@@ -46,6 +53,7 @@ export const NOTICIAS: Noticia[] = [
   },
   {
     id: "notarios-octubre-2026",
+    foto: { src: u("1763729805496-b5dbf7f00c79"), alt: "Firma de una escritura en papel" },
     categoria: "Precios",
     fecha: "2026-11-26",
     titulo: "Los notarios sitúan a Catalunya como la comunidad donde más sube el precio",
@@ -61,6 +69,7 @@ export const NOTICIAS: Noticia[] = [
   },
   {
     id: "registradores-octubre-2026",
+    foto: { src: u("1741156386380-0236c72eb6f9"), alt: "Entrega de las llaves de una vivienda" },
     categoria: "Compraventas",
     fecha: "2026-12-04",
     titulo: "Los registradores confirman el frenazo de las compraventas en octubre",
@@ -76,6 +85,7 @@ export const NOTICIAS: Noticia[] = [
   },
   {
     id: "euribor-diciembre-2026",
+    foto: { src: u("1626178793926-22b28830aa30"), alt: "Maqueta de una casa y una calculadora sobre una mesa" },
     categoria: "Hipotecas",
     fecha: "2026-12-14",
     titulo: "El Euríbor se mantiene en el 3,3 % y encarece las hipotecas variables",
@@ -91,6 +101,7 @@ export const NOTICIAS: Noticia[] = [
   },
   {
     id: "rdl-29-2026-alquiler",
+    foto: { src: u("1450101499163-c8848c66ca85"), alt: "Persona firmando un contrato" },
     categoria: "Normativa",
     fecha: "2026-11-13",
     titulo: "Nuevas reglas del alquiler: lo que cambia para los propietarios",
@@ -106,6 +117,7 @@ export const NOTICIAS: Noticia[] = [
   },
   {
     id: "alquiler-barcelona-topes",
+    foto: { src: u("1684677874461-e2b4bb4b1898"), alt: "Fachada de un edificio de viviendas con balcones" },
     categoria: "Alquiler",
     fecha: "2026-11-05",
     titulo: "Barcelona: el alquiler baja con los topes, pero hay menos pisos",
@@ -121,6 +133,7 @@ export const NOTICIAS: Noticia[] = [
   },
   {
     id: "previsiones-catalunya-2027",
+    foto: { src: u("1578091436046-ecd3f4fe6992"), alt: "Bote con monedas ahorradas para comprar casa" },
     categoria: "Previsiones",
     fecha: "2026-11-05",
     titulo: "2027: los expertos esperan que los precios suban, pero más despacio",
@@ -136,6 +149,7 @@ export const NOTICIAS: Noticia[] = [
   },
   {
     id: "ibi-pisos-turisticos-barcelona",
+    foto: { src: u("1508939546992-1252a12b4299"), alt: "Calle estrecha con edificios de viviendas antiguos" },
     categoria: "Normativa",
     fecha: "2026-10-09",
     titulo: "Barcelona sube hasta un 150 % el IBI de los pisos turísticos",
@@ -151,6 +165,7 @@ export const NOTICIAS: Noticia[] = [
   },
   {
     id: "viladecans-llevant",
+    foto: { src: u("1759044814280-e2b98b9609a6"), alt: "Grúa junto a un edificio de viviendas en construcción" },
     categoria: "Viladecans",
     fecha: "2026-07-07",
     titulo: "Viladecans: arranca la construcción de 146 pisos de alquiler asequible en Llevant",
@@ -166,6 +181,7 @@ export const NOTICIAS: Noticia[] = [
   },
   {
     id: "ayudas-jovenes-compra-catalunya",
+    foto: { src: u("1758523671285-9ff3f4e0ff38"), alt: "Pareja joven entrando en su nueva casa con cajas de mudanza" },
     categoria: "Ayudas",
     fecha: "2026-12-09",
     titulo: "Comprar tu primera casa en Catalunya: impuestos y ayudas vigentes",
@@ -183,4 +199,8 @@ export const NOTICIAS: Noticia[] = [
 
 export function fechaNoticia(iso: string): string {
   return new Date(`${iso}T12:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+}
+
+export function getNoticia(id: string): Noticia | undefined {
+  return NOTICIAS.find((n) => n.id === id);
 }
