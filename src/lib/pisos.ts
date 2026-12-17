@@ -30,9 +30,9 @@ export function slugify(s: string) {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
 }
 
-/* ---------- Pisos de EJEMPLO: se muestran solo mientras no haya pisos reales publicados ---------- */
+/* ---------- Pisos de EJEMPLO: solo para pruebas en la vista privada ---------- */
 import { TOUR_EJEMPLO } from "./tour";
-const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80`;
+const u = (id: string) => `/fotos/${id}.webp`;
 const base = { ref: null, planta: null, cert_energetico: "En trámite", destacado: true, estado: "publicado" as const, ejemplo: true,
   ascensor: false, terraza: false, balcon: false, parking: false, trastero: false, piscina: false, aire: false, calefaccion: false };
 

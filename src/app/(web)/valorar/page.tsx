@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import Valorador from "@/components/Valorador";
-import { PHOTOS } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "¿Cuánto vale mi piso? Valoración online gratis · Vilafincas",
@@ -11,20 +10,20 @@ export const metadata: Metadata = {
 };
 
 const PASOS = [
-  ["1 minuto", "Siete preguntas rápidas sobre tu vivienda."],
-  ["Precio al momento", "Te mostramos una horquilla de precio con datos de tu municipio."],
-  ["Afinamos con visita", "Si quieres, un agente lo ajusta con las ventas reales de tu calle. Gratis."],
+  ["1 minuto", "Siete pasos sobre tu vivienda y tus datos de contacto."],
+  ["Precio al momento", "Si contamos con precios de tu municipio, verás un intervalo orientativo al terminar."],
+  ["Afinamos con visita", "Un agente te llamará en menos de 24 horas para afinar la estimación contigo."],
 ];
 
 export default function ValorarPage() {
   return (
     <section className="valoracion valorar-hero">
-      <Image src={PHOTOS.salon.src} alt="" fill sizes="100vw" className="bgimg" priority />
+      <Image src="/barrio/paseo.webp" alt="" fill sizes="100vw" className="bgimg" preload />
       <div className="shade" />
       <div className="wrap val-grid">
         <Reveal className="val-copy">
           <p className="kicker">Valorador online gratuito</p>
-          <h1>¿Cuánto vale <em>tu casa</em> hoy?</h1>
+          <h1>¿Cuánto vale <em>tu vivienda?</em></h1>
           <p>Descubre en un minuto el precio orientativo de tu vivienda en Viladecans y el área de Barcelona. Sin compromiso y sin coste.</p>
           <ul className="ticks">
             {PASOS.map(([t, p]) => <li key={t}><b>{t}.</b> {p}</li>)}

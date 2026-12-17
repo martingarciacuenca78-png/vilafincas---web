@@ -17,7 +17,7 @@ export default function SiteFooter() {
           <Link href="/pisos">Pisos en venta</Link>
           <Link href="/vender">Vender mi vivienda</Link>
           <Link href="/quienes-somos">Quiénes somos</Link>
-          <Link href="/oficina">Visita la oficina en 3D</Link>
+          <Link href="/oficina">Nuestra oficina</Link>
           <Link href="/noticias">Noticias del mercado</Link>
           <Link href="/recomienda">Recomiéndanos</Link>
           <Link href="/contacto">Contacto</Link>
@@ -37,7 +37,7 @@ export default function SiteFooter() {
       </div>
       <div className="wrap sf-legal">
         <span>© {SITE.nombre}</span>
-        <span>Aviso legal · <Link href="/privacidad">Política de privacidad</Link> · Cookies</span>
+        <span><Link href="/privacidad">Política de privacidad</Link></span>
       </div>
     </footer>
   );

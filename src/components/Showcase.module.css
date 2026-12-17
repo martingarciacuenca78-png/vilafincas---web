@@ -1,0 +1,50 @@
+.intro {
+  display: grid;
+  grid-template-columns: 50% 50%;
+  background: #f7f4ef;
+  min-height: clamp(545px, 42vw, 725px);
+  margin-top: 85px;
+}
+.copy {
+  align-self: center;
+  padding: clamp(52px, 5.7vw, 106px) 2.8vw clamp(90px, 8.6vw, 168px) var(--gutter);
+}
+.copy h1 {
+  font-size: clamp(38px, 5.05vw, 82px);
+  line-height: 1.07;
+  font-weight: 700;
+  letter-spacing: -.052em;
+  margin-bottom: .35em;
+  text-wrap: initial;
+}
+.detail {
+  font-size: clamp(16px, 1.28vw, 21px);
+  max-width: 43ch;
+  line-height: 1.68;
+  color: #514d52;
+}
+.actions { display: flex; gap: 14px; margin: 30px 0 25px; }
+.actions a { padding-inline: clamp(16px, 1.9vw, 36px); font-size: clamp(14px, 1.12vw, 18px); }
+.actions a:last-child { background: #ffffff4d; }
+.street { position: relative; overflow: hidden; }
+.street img { object-fit: cover; object-position: 45% 54%; }
+@media (max-width: 1050px) {
+  .intro { margin-top: 74px; }
+  .actions { gap: 10px; }
+  .copy { padding-right: 1.8vw; }
+}
+@media (max-width: 900px) {
+  .intro { min-height: auto; }
+  .copy { padding-block: 48px 80px; }
+  .actions a { padding: 12px 14px; font-size: 13px; min-height: 47px; }
+}
+@media (max-width: 760px) {
+  .intro { grid-template-columns: 1fr; }
+  .copy { padding: 35px var(--gutter) 27px; }
+  .copy h1 { font-size: clamp(34px, 10.45vw, 54px); }
+  .detail { max-width: 56ch; font-size: 16px; line-height: 1.5; }
+  .actions { margin: 22px 0 18px; }
+  .actions a { padding-inline: 8px; flex: 1; font-size: clamp(13px, 3.72vw, 16px); }
+  .street { height: clamp(204px, 52vw, 320px); }
+  .street img { object-position: 50% 61%; }
+}

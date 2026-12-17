@@ -1,17 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import Tilt from "./Tilt";
+import { SaveHome } from "./Favorites";
 import Icon from "./Icon";
 import { lugarTxt, precioTxt, type Piso } from "@/lib/pisos";
 
-/** Tarjeta de vivienda con relieve 3D. */
 export default function PisoCard({ p, priority = false }: { p: Piso; priority?: boolean }) {
   return (
-    <Tilt className="pcard">
+    <article className="pcard">
       <Link href={`/pisos/${p.slug}`} className="pcard-link">
         <div className="pcard-img">
           {p.fotos[0] ? (
-            <Image src={p.fotos[0]} alt={p.titulo} fill sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" priority={priority} />
+            <Image src={p.fotos[0]} alt={p.titulo} fill sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" preload={priority} />
           ) : <div className="nophoto">Sin fotos</div>}
           <div className="badges">
             {p.ejemplo && <span className="badge ej">Ejemplo</span>}
@@ -31,7 +30,7 @@ export default function PisoCard({ p, priority = false }: { p: Piso; priority?: 
           </ul>
         </div>
       </Link>
-      <span className="glare" aria-hidden="true" />
-    </Tilt>
+      <SaveHome id={p.id} title={p.titulo} compact />
+    </article>
   );
 }

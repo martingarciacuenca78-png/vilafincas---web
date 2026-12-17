@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { supabaseAdmin, supabaseReady } from "./db";
-import { EJEMPLOS, PISO_COLS, PISO_COLS_BASE, type Piso } from "./pisos";
+import { PISO_COLS, PISO_COLS_BASE, type Piso } from "./pisos";
 
-/** Pisos visibles en la web (publicados y reservados). Si aún no hay ninguno, devuelve los de ejemplo. */
+/** Pisos visibles en la web (publicados y reservados). La web pública nunca usa el catálogo de demostración. */
 export async function getPisosWeb(): Promise<{ pisos: Piso[]; ejemplos: boolean }> {
   "use cache";
   cacheLife("hours");
@@ -17,7 +17,7 @@ export async function getPisosWeb(): Promise<{ pisos: Piso[]; ejemplos: boolean 
     if (error) console.error("[pisos] error al leer", error.code, error.message);
     if (data && data.length) return { pisos: data as unknown as Piso[], ejemplos: false };
   }
-  return { pisos: EJEMPLOS, ejemplos: true };
+  return { pisos: [], ejemplos: false };
 }
 
 export async function getPisoWeb(slug: string): Promise<Piso | null> {

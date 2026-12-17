@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import { siteUrl } from "@/lib/email";
 import "./globals.css";
+import "./public.css";
 import Asistente from "@/components/Asistente";
 
 // Tipografía del manual de marca (mayo 2020): Montserrat Bold para titulares y Regular para texto.

@@ -1,0 +1,38 @@
+.guide {
+  display: grid;
+  padding-block: clamp(58px, 7vw, 124px);
+  grid-template-columns: 1.12fr 1fr;
+  gap: 6vw;
+  align-items: center;
+}
+.towns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 25px; margin-top: 30px; }
+.towns button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  background: none;
+  color: var(--ink);
+  padding: 14px 0;
+  gap: 6px;
+  min-height: 48px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  font: 500 clamp(13px,1.08vw,17px) var(--sans);
+}
+.towns svg { color: #77727a; flex: none; }
+.towns button[aria-pressed=true] { border-color: var(--acc); font-weight: 700; }
+.towns button:hover svg, .towns button[aria-pressed=true] svg, .info > svg { color: var(--acc); }
+.info { padding: clamp(24px, 3.6vw, 62px); border-radius: 12px; background: var(--sand); }
+.info h3 { font-size: clamp(25px, 2.45vw, 40px); margin-block: 15px; }
+.info p { font-size: clamp(15px, 1.22vw, 20px); line-height: 1.72; color: #554f58; min-height: 7em; }
+.info a { margin: 8px 20px 4px 0; font-size: 15px; }
+@media (max-width: 930px) {
+  .guide { grid-template-columns: 1fr; gap: 26px; }
+  .info p { min-height: auto; }
+  .towns { margin-top: 18px; gap: 0 14px; }
+  .towns button { padding: 10px 0; line-height: 1.3; }
+  .info a { padding-inline: 12px; font-size: 13px; margin-right: 8px; }
+  .info a:last-child { padding-inline: 0; }
+}

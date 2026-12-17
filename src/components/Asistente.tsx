@@ -15,7 +15,6 @@ const SUGERENCIAS = ["Quiero vender mi piso", "¿Cuánto vale mi casa?", "¿Cuá
 export default function Asistente() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const [teaser, setTeaser] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,8 +28,6 @@ export default function Asistente() {
 
   const abrir = useCallback(() => {
     setOpen(true);
-    setTeaser(false);
-    sessionStorage.setItem("vf-asistente-visto", "1");
     setTimeout(() => inputRef.current?.focus(), 50);
   }, []);
 
@@ -41,14 +38,6 @@ export default function Asistente() {
     window.addEventListener("hashchange", check);
     return () => window.removeEventListener("hashchange", check);
   }, [abrir]);
-
-  // En /vender, invitación discreta a los pocos segundos.
-  useEffect(() => {
-    if (!path?.startsWith("/vender") || sessionStorage.getItem("vf-asistente-visto")) return;
-    const t = setTimeout(() => setTeaser(true), 7000);
-    return () => clearTimeout(t);
-  }, [path]);
-
 
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [msgs, fase, aviso]);
 
@@ -136,12 +125,6 @@ export default function Asistente() {
 
   return (
     <div className={s.root}>
-      {teaser && !open && (
-        <button className={s.teaser} onClick={abrir}>
-          <b>¿Cuánto vale tu vivienda?</b> Pregúntame, te respondo al momento.
-          <span className={s.teaserX} role="button" aria-label="Cerrar" onClick={(e) => { e.stopPropagation(); setTeaser(false); sessionStorage.setItem("vf-asistente-visto", "1"); }}>×</span>
-        </button>
-      )}
       {!open && (
         <button className={s.launch} onClick={abrir} aria-label="Abrir el asistente virtual">
           <span className={s.dot} aria-hidden />

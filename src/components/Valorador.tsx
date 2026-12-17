@@ -62,6 +62,7 @@ export default function Valorador({ referido }: { referido?: string } = {}) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (sending) return;
     const m = stepError();
     if (m) return setErr(m);
     setErr("");
@@ -114,7 +115,7 @@ export default function Valorador({ referido }: { referido?: string } = {}) {
   const choice = step in CHOICES ? CHOICES[step as keyof typeof CHOICES] : null;
   return (
     <form onSubmit={submit} noValidate>
-      <div className="stepn">Paso {i + 1} de {STEPS.length}</div>
+      <div className="stepn" aria-live="polite">Paso {i + 1} de {STEPS.length}</div>
       <div className="bar" aria-hidden="true"><i style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div>
 
       {choice && (
@@ -188,18 +189,18 @@ export default function Valorador({ referido }: { referido?: string } = {}) {
           <input id="v-mail" type="email" autoComplete="email" value={d.email} onChange={(e) => set({ email: e.target.value })} />
           <label className="chk">
             <input type="checkbox" checked={d.consentimiento} onChange={(e) => set({ consentimiento: e.target.checked })} />
-            <span>Acepto la política de privacidad y que Vilafincas me contacte por teléfono, WhatsApp o email sobre mi valoración.</span>
+            <span>Acepto la <a href="/privacidad" target="_blank" rel="noopener noreferrer">política de privacidad</a> y que Vilafincas me contacte por teléfono, WhatsApp o email sobre mi valoración.</span>
           </label>
         </>
       )}
 
       <div className="err" role="alert">{err}</div>
-      <div className="nav2">
-        <button type="button" className="btn ghost" style={{ visibility: i ? "visible" : "hidden" }} onClick={() => { setErr(""); setI(i - 1); }}>Atrás</button>
-        <button type="submit" className="btn" disabled={sending}>
+      {i > 0 && <div className="nav2">
+        <button type="button" className="btn ghost" disabled={sending} onClick={() => { setErr(""); setI(i - 1); }}>Atrás</button>
+        {(!choice || step === "estado") && <button type="submit" className="btn" disabled={sending}>
           {i === STEPS.length - 1 ? (sending ? "Calculando…" : "Ver mi valoración") : "Siguiente"}
-        </button>
-      </div>
+        </button>}
+      </div>}
     </form>
   );
 }

@@ -1,6 +1,5 @@
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
-import FloatingSell from "@/components/FloatingSell";
 import { siteUrl } from "@/lib/email";
 import { SITE } from "@/lib/site";
 import { ZONAS_SEO } from "@/lib/zonas-seo";
@@ -26,7 +25,6 @@ export default function WebLayout({ children }: LayoutProps<"/">) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: negocioJsonLd() }} />
       <SiteNav />
       <main className="lux">{children}</main>
-      <FloatingSell />
       <SiteFooter />
     </>
   );

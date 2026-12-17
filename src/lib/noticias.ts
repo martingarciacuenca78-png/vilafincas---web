@@ -29,7 +29,7 @@ export type Noticia = {
   url: string;
 };
 
-const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80`;
+const u = (id: string) => `/fotos/${id}.webp`;
 
 export const EDICION = "Diciembre 2026";
 export const ACTUALIZADO = "2026-12-16";

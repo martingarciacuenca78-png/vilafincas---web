@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { SaveHome } from "@/components/Favorites";
 import ContactForm from "@/components/ContactForm";
 import ContarVista from "@/components/ContarVista";
 import Icon from "@/components/Icon";
@@ -17,6 +18,7 @@ import { tourEmbed } from "@/lib/tour";
 
 export async function generateStaticParams() {
   const { pisos } = await getPisosWeb();
+  if (!pisos.length) return [{ slug: "__sin_catalogo__" }];
   return pisos.map((p) => ({ slug: p.slug }));
 }
 
@@ -29,6 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/pisos/[slug]">): 
 
 async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] }) {
   const { slug } = await params;
+  if (slug === "__sin_catalogo__") notFound();
   const p = await getPisoWeb(slug);
   if (!p) notFound();
   const { pisos } = await getPisosWeb();
@@ -63,6 +66,7 @@ async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] 
               {p.ejemplo && <span className="badge ej">Ejemplo</span>}
               {p.estado === "reservado" && <span className="badge res">Reservado</span>}
               <strong>{precioTxt(p)}</strong>
+              <SaveHome id={p.id} title={p.titulo} />
               {p.precio && p.m2 ? <span>{Math.round(p.precio / p.m2).toLocaleString("es-ES")} €/m²</span> : null}
             </div>
           </div>
@@ -73,7 +77,7 @@ async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] 
         <div className="wrap ficha-grid">
           <div className="ficha-main">
             <PisoGallery fotos={p.fotos} titulo={p.titulo} />
-            {p.ejemplo && <p className="ej-note">Este piso es un <b>ejemplo</b> para mostrar cómo se verán las fichas. No es una vivienda real.</p>}
+            {p.ejemplo && <p className="ej-note">Vivienda de ejemplo. Puedes pedirnos que busquemos una similar.</p>}
             {tour && (
               <div id="tour" className="tour-anchor"><Reveal className="tour-sec">
                 <h2>Tour virtual 3D</h2>
@@ -104,9 +108,11 @@ async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] 
           </div>
           <aside className="ficha-side">
             <div className="contact-card glass dark">
-              <h3>¿Te interesa?</h3>
-              <p className="muted-l">Pide una visita o más información. Te respondemos el mismo día.</p>
-              <ContactForm piso={p.slug} pisoTitulo={p.titulo} />
+              <h3>{p.ejemplo ? "¿Buscas algo similar?" : "¿Te interesa?"}</h3>
+              <p className="muted-l">{p.ejemplo ? "Cuéntanos qué buscas y te avisamos si entra una vivienda que encaje." : "Pide una visita o más información. Te respondemos el mismo día."}</p>
+              {p.ejemplo ? (
+                <ContactForm inicial={`Busco una vivienda similar en ${p.municipio} con un presupuesto de ${precioTxt(p)}.`} />
+              ) : <ContactForm piso={p.slug} pisoTitulo={p.titulo} />}
               {(SITE.telefono || wa) && (
                 <div className="quick">
                   {SITE.telefono && <a className="btn ghost" href={`tel:${SITE.telefono.replace(/\s/g, "")}`}><Icon name="phone" size={18} /> Llamar</a>}

@@ -6,8 +6,8 @@ export const SITE = {
   telefono: "936 37 57 77" as string | null,
   whatsapp: null as string | null, // p. ej. "34600000000" (sin + ni espacios)
   email: null as string | null,
-  horario: null as string | null, // p. ej. "Lunes a viernes, 9:30 a 13:30 y 16:30 a 20:00"
-  // Enlace del tour 3D de la oficina (Matterport, Kuula, CloudPano… o foto 360). Mientras sea null se ve un tour de ejemplo.
+  horario: "Lunes a viernes de 9:30 a 13:00 y de 17:00 a 20:00" as string | null,
+  // Enlace del tour 3D de la oficina (Matterport, Kuula, CloudPano… o foto 360). Se oculta hasta configurar el enlace real.
   tourOficina: null as string | null,
 };
 

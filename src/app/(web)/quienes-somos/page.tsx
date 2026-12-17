@@ -6,7 +6,7 @@ import Reveal from "@/components/Reveal";
 import Tilt from "@/components/Tilt";
 import VenderCTA from "@/components/VenderCTA";
 import { PHOTOS } from "@/lib/photos";
-import { ZONAS } from "@/lib/site";
+import { SITE, ZONAS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Quiénes somos · Vilafincas, inmobiliaria en Viladecans",
@@ -26,7 +26,7 @@ export default function QuienesSomos() {
         <div className="hero-glow" aria-hidden="true" />
         <div className="hero-copy">
           <p className="kicker">Quiénes somos</p>
-          <h1>Una inmobiliaria <em>de Viladecans</em>, para todo Barcelona.</h1>
+          <h1>Una inmobiliaria <em>de Viladecans</em>, para toda Barcelona.</h1>
           <p className="lead">En Vilafincas ayudamos a familias a comprar y vender su casa con tranquilidad. Trabajamos con método, con datos reales del mercado y con trato cercano, como nos gustaría que nos trataran a nosotros.</p>
           <div className="ctas">
             <Link href="/pisos" className="btn">Ver pisos en venta</Link>
@@ -35,7 +35,7 @@ export default function QuienesSomos() {
         </div>
         <div className="hero-visual">
           <Tilt className="hero-tilt">
-            <div className="herophoto"><div className="herophoto-in still"><Image src={PHOTOS.barcelona.src} alt={PHOTOS.barcelona.alt} fill priority sizes="(max-width: 900px) 90vw, 40vw" /></div></div>
+            <div className="herophoto"><div className="herophoto-in still"><Image src={PHOTOS.calle.src} alt={PHOTOS.calle.alt} fill priority sizes="(max-width: 900px) 90vw, 40vw" /></div></div>
             <span className="glare" aria-hidden="true" />
           </Tilt>
         </div>
@@ -65,9 +65,10 @@ export default function QuienesSomos() {
       <section className="zonas">
         <div className="wrap zonas-grid">
           <Reveal className="zonas-copy">
-            <p className="kicker dark">Nuestro equipo</p>
+            <p className="kicker dark">Nuestra oficina</p>
             <h2>Personas que <em>conocen tu barrio</em>.</h2>
-            <div className="ph">Aquí irán las fotos y nombres del equipo de Vilafincas, con su permiso. No pondremos personas ni historias inventadas.</div>
+            <p>Te atendemos en {SITE.direccion}. Cuéntanos qué necesitas y revisaremos juntos las opciones de tu zona.</p>
+            <Link href="/contacto" className="more">Pedir cita <Icon name="arrow" size={18} /></Link>
             <div className="chips">{ZONAS.map((z) => <span key={z}>{z}</span>)}</div>
           </Reveal>
           <Reveal className="zonas-photo" delay={150}>
