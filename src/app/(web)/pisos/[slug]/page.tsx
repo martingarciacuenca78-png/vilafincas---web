@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SaveHome } from "@/components/Favorites";
 import ContactForm from "@/components/ContactForm";
+import ReservarCita from "@/components/ReservarCita";
 import ContarVista from "@/components/ContarVista";
 import Icon from "@/components/Icon";
 import PisoCard from "@/components/PisoCard";
@@ -109,10 +110,10 @@ async function Ficha({ params }: { params: PageProps<"/pisos/[slug]">["params"] 
           <aside className="ficha-side">
             <div className="contact-card glass dark">
               <h3>{p.ejemplo ? "¿Buscas algo similar?" : "¿Te interesa?"}</h3>
-              <p className="muted-l">{p.ejemplo ? "Cuéntanos qué buscas y te avisamos si entra una vivienda que encaje." : "Pide una visita o más información. Te respondemos el mismo día."}</p>
+              <p className="muted-l">{p.ejemplo ? "Cuéntanos qué buscas y te avisamos si entra una vivienda que encaje." : p.estado === "reservado" ? "Está reservada, pero podemos avisarte si vuelve a estar libre." : "Elige día y hora para verla. Queda reservado al momento."}</p>
               {p.ejemplo ? (
                 <ContactForm inicial={`Busco una vivienda similar en ${p.municipio} con un presupuesto de ${precioTxt(p)}.`} />
-              ) : <ContactForm piso={p.slug} pisoTitulo={p.titulo} />}
+              ) : p.estado === "reservado" ? <ContactForm piso={p.slug} pisoTitulo={p.titulo} /> : <ReservarCita tipo="visita" piso={p.slug} pisoTitulo={p.titulo} oscuro />}
               {(SITE.telefono || wa) && (
                 <div className="quick">
                   {SITE.telefono && <a className="btn ghost" href={`tel:${SITE.telefono.replace(/\s/g, "")}`}><Icon name="phone" size={18} /> Llamar</a>}

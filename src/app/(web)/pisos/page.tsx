@@ -3,9 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import PisoCard from "@/components/PisoCard";
 import SearchBar, { type Filtros } from "@/components/SearchBar";
-import ContactForm from "@/components/ContactForm";
 import { ZONAS_SEO } from "@/lib/zonas-seo";
-import { EXTRAS, TIPOS_PISO, type Piso } from "@/lib/pisos";
+import { EXTRAS, type Piso } from "@/lib/pisos";
 import { getPisosWeb } from "@/lib/pisos-data";
 
 export const metadata: Metadata = {
@@ -32,15 +31,6 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/pisos">[
   const f: Filtros = { municipio: one(sp.municipio), tipo: one(sp.tipo), hab: one(sp.hab), max: one(sp.max), orden: one(sp.orden), extra: one(sp.extra) };
   const { pisos, ejemplos } = await getPisosWeb();
   const municipios = [...new Set([...ZONAS_SEO.map(z => z.nombre), ...pisos.map(p => p.municipio)])].sort();
-  const extraLabel = EXTRAS.find(([key]) => key === f.extra)?.[1];
-  const preferences = [
-    TIPOS_PISO.find(t => t === f.tipo)?.toLowerCase() || "vivienda",
-    f.municipio && municipios.includes(f.municipio) && "en " + f.municipio,
-    Number(f.hab) > 0 && "con al menos " + Number(f.hab) + " hab.",
-    extraLabel && "con " + extraLabel.toLowerCase(),
-    Number(f.max) > 0 && "hasta " + Number(f.max).toLocaleString("es-ES") + " €",
-  ].filter(Boolean).join(" ");
-
   const lista = filtrar(pisos, f);
   return (
     <>
@@ -65,7 +55,8 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/pisos">[
           {(!lista.length || ejemplos) && (
             <section className="vf-alert" id="avisos">
               <h3>Avísame cuando haya una vivienda así</h3>
-              <ContactForm key={preferences} inicial={`Hola, busco ${preferences}. ¿Podéis avisarme cuando tengáis opciones?`} />
+              <p>Dinos qué buscas y te escribimos en cuanto entre un piso que encaje. También puedes reservar la visita sin llamar.</p>
+              <Link className="btn" href="/busco">Decir lo que busco</Link>
             </section>
           )}
         </div>

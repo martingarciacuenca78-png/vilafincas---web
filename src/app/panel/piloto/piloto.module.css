@@ -1,0 +1,30 @@
+.lineas{display:grid;gap:14px;margin:14px 0}
+.lineas section{background:var(--ink);color:var(--ivory);border-radius:18px;padding:22px 24px}
+.lineas header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lineas h2{font-size:21px;margin:0 0 16px}
+.lineas header a{font-size:14px;color:var(--mutedl);text-underline-offset:4px}
+.lineas ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.lineas li{position:relative;display:grid;gap:4px;padding:18px 12px 0 0;border-top:3px solid #ffffff26;font-size:14px;color:var(--mutedl)}
+.lineas li::before{content:"";position:absolute;left:0;top:-8px;width:13px;height:13px;border-radius:50%;background:#5a5562}
+.lineas li.vivo{border-color:var(--acc)}
+.lineas li.vivo::before{background:var(--acc)}
+.lineas b{font-size:34px;line-height:1;color:var(--ivory);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.faltan ul,.diario{list-style:none;margin:0;padding:0}
+.faltan li{display:grid;gap:2px;padding:14px 0;border-bottom:1px solid var(--line)}
+.faltan span{color:var(--muted);font-size:15px}
+.diario li{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.diario time{color:var(--muted);font-size:14px}
+.diario a{text-decoration:none}
+.diario a:hover{text-decoration:underline}
+.diario li[data-bien=true] a{font-weight:700}
+.ajustes{margin-top:36px}
+.cerrados{display:grid;gap:6px;margin-top:14px;font-size:13px;font-weight:600;color:var(--muted)}
+.cerrados input{min-height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);padding:0 13px;font:16px var(--sans)}
+.cerrados span{font-weight:400}
+@media (max-width:760px){
+  .lineas ol{grid-auto-flow:row;gap:10px}
+  .lineas li{grid-template-columns:62px 1fr;align-items:center;border-top:0;border-left:3px solid #ffffff26;padding:6px 0 6px 16px}
+  .lineas li::before{left:-8px;top:calc(50% - 6px)}
+  .lineas b{font-size:27px}
+  .diario li{grid-template-columns:1fr;gap:2px}
+}

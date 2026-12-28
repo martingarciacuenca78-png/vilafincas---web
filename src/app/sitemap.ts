@@ -6,8 +6,8 @@ import { NOTICIAS } from "@/lib/noticias";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const fijas = ["", "/vender", "/valorar", "/pisos", "/quienes-somos", "/oficina", "/contacto", "/recomienda", "/noticias"].map((p) => ({
-    url: `${base}${p}`, changeFrequency: "weekly" as const, priority: p === "" || p === "/vender" || p === "/valorar" ? 1 : 0.7,
+  const fijas = ["", "/vender", "/valorar", "/mapa", "/busco", "/pisos", "/quienes-somos", "/oficina", "/contacto", "/recomienda", "/noticias"].map((p) => ({
+    url: `${base}${p}`, changeFrequency: "weekly" as const, priority: p === "" || p === "/vender" || p === "/valorar" || p === "/mapa" ? 1 : 0.7,
   }));
   const zonas = ZONAS_SEO.map((z) => ({ url: `${base}/vender-piso/${z.slug}`, changeFrequency: "monthly" as const, priority: 0.8 }));
   const noticias = NOTICIAS.map((n) => ({ url: `${base}/noticias/${n.id}`, changeFrequency: "monthly" as const, priority: 0.5 }));

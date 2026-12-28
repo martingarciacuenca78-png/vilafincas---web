@@ -1,0 +1,23 @@
+.caja{--l:#18151d24;display:grid;gap:14px;color:inherit}
+.oscuro{--l:#ffffff2e}
+.dias{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.dias button{flex:none;width:62px;padding:9px 0;display:grid;justify-items:center;gap:1px;border:1px solid var(--l);border-radius:12px;background:none;color:inherit;font:500 12.5px/1.25 var(--sans);cursor:pointer}
+.dias b{font-size:21px;font-weight:700}
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.horas button{min-height:44px;border:1px solid var(--l);border-radius:10px;background:none;color:inherit;font:600 15px var(--sans);font-variant-numeric:tabular-nums;cursor:pointer}
+.dias button:hover,.horas button:hover{border-color:var(--acc)}
+.dias button[aria-pressed=true],.horas button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#18151d}
+.datos{display:grid;gap:12px}
+.datos label:not(:global(.chk)){display:grid;gap:5px;font-size:14px;font-weight:600}
+.datos :global(.chk){color:inherit;margin:0}
+.datos input:not([type=checkbox]){height:48px;border:1px solid var(--l);border-radius:10px;background:transparent;color:inherit;padding:0 14px;font:16px var(--sans)}
+.datos .trampa{position:absolute!important;left:-9999px}
+.err{margin:0;color:#c9460a;font-size:14px;font-weight:600}
+.oscuro .err{color:#ff9b7a}
+.err:empty{display:none}
+.espera{margin:0;opacity:.8}
+.hecha{display:grid;gap:6px;border:1px solid var(--acc);border-radius:14px;padding:18px}
+.hecha p{margin:0;font-weight:600}
+.hecha b{font-size:21px;line-height:1.25}
+.hecha b::first-letter{text-transform:uppercase}
+.hecha span{font-size:14px;opacity:.8}

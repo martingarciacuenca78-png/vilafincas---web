@@ -28,6 +28,7 @@ export async function POST(request: Request) {
   if (error) return Response.json({ error }, { status: 400 });
   if (!supabaseReady()) return Response.json({ error: "El valorador aún no está conectado." }, { status: 503 });
 
+  const direccion = String(b.direccion ?? "").trim().slice(0, 200) || null; // desde el mapa 3D
   const db = supabaseAdmin();
   // Llega por el enlace de alguien que nos recomienda (/r/<codigo>).
   const refCodigo = codigoValido(b.ref);
@@ -46,12 +47,19 @@ export async function POST(request: Request) {
     m2: viv.m2, habitaciones: viv.habitaciones, banos: viv.banos, planta: viv.planta,
     ascensor: viv.planta === "Casa (sin planta)" ? null : viv.ascensor, estado_vivienda: viv.estado_vivienda, extras: viv.extras,
     valor_min: val?.min ?? null, valor_max: val?.max ?? null, valor_medio: val?.medio ?? null,
+    ...(direccion ? { direccion } : {}),
   };
   let { data: saved, error: dbError } = await db.from("leads").insert(fila).select("id,contacto_id").single();
+  if (dbError?.code === "PGRST204" && direccion) {
+    // Falta el SQL 0015: la dirección va en las notas para no perderla.
+    const sin: Partial<typeof fila> = { ...fila };
+    delete sin.direccion;
+    ({ data: saved, error: dbError } = await db.from("leads").insert({ ...sin, notas: `Dirección: ${direccion}` }).select("id,contacto_id").single());
+  }
   if (dbError?.code === "PGRST204") {
     // Falta el SQL 0010: guardamos al menos el contacto con los datos en las notas.
     console.warn("[valorar] falta la migración 0010; guardo sin columnas nuevas");
-    const notas = `Valorador: ${viv.m2} m², ${viv.habitaciones} hab., ${viv.banos} baños, planta ${viv.planta}${viv.ascensor ? " con ascensor" : ""}, ${viv.estado_vivienda}${viv.extras.length ? ", " + viv.extras.join(", ") : ""}.${val ? ` Estimado ${val.min}–${val.max} €.` : ""}`;
+    const notas = `${direccion ? `Dirección: ${direccion}. ` : ""}Valorador: ${viv.m2} m², ${viv.habitaciones} hab., ${viv.banos} baños, planta ${viv.planta}${viv.ascensor ? " con ascensor" : ""}, ${viv.estado_vivienda}${viv.extras.length ? ", " + viv.extras.join(", ") : ""}.${val ? ` Estimado ${val.min}–${val.max} €.` : ""}`;
     ({ data: saved, error: dbError } = await db.from("leads").insert({ ...lead, puntuacion, origen: fila.origen, user_agent: fila.user_agent, notas }).select("id,contacto_id").single());
   }
   if (dbError) {
@@ -67,7 +75,8 @@ export async function POST(request: Request) {
   }
   try {
     const txtVal = val ? `${val.min.toLocaleString("es-ES")} – ${val.max.toLocaleString("es-ES")} € (${viv.m2} m²)` : `${viv.m2} m², sin precio de zona`;
-    await notifyNewLead(lead, puntuacion, rec ? `${txtVal} · 🤝 recomendado por ${rec.nombre}` : txtVal);
+    const donde = direccion ? `${txtVal} · ${direccion}` : txtVal;
+    await notifyNewLead(lead, puntuacion, rec ? `${donde} · 🤝 recomendado por ${rec.nombre}` : donde);
   } catch (e) {
     console.error("[valorar] aviso por email falló", e);
   }
