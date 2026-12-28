@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "@/lib/admin";
 import { esLunesMadrid, informeSemanal } from "@/lib/informe";
 import { informesPropietarios } from "@/lib/informe-propietario";
+import { pilotoDiario } from "@/lib/piloto";
 import { recordatoriosTareas } from "@/lib/recordatorios";
 import { SEG_COLUMNS, enviarPaso, pasoPendiente, resumenAgencia, seguimientoActivo, type LeadSeg } from "@/lib/seguimiento";
 
@@ -11,6 +12,7 @@ import { SEG_COLUMNS, enviarPaso, pasoPendiente, resumenAgencia, seguimientoActi
  * 2) Manda a la agencia el resumen de contactos calientes y sin llamar.
  * 3) Los lunes, además, el informe semanal de marketing y el informe de cada piso a su propietario.
  * 4) Recordatorio de tareas del CRM vencidas y de hoy.
+ * 5) Piloto automático: pisos nuevos a compradores, recordatorios de citas y opiniones tras la visita.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -57,5 +59,11 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error("[seguimiento] recordatorio de tareas falló", e);
   }
-  return Response.json({ ok: true, seguimientoActivo: seguimientoActivo(), enviados, enResumen, informe, propietarios, tareas });
+  let piloto = { pisos: 0, recordatorios: 0, opiniones: 0 };
+  try {
+    piloto = await pilotoDiario(db);
+  } catch (e) {
+    console.error("[seguimiento] piloto automático falló", e);
+  }
+  return Response.json({ ok: true, seguimientoActivo: seguimientoActivo(), enviados, enResumen, informe, propietarios, tareas, piloto });
 }

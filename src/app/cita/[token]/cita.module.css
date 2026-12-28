@@ -1,0 +1,14 @@
+.cita{min-height:100dvh;background:var(--ink);color:var(--ivory);padding:28px max(6vw,22px);display:grid;grid-template-rows:auto 1fr auto;gap:30px}
+.cita>div{align-self:center;max-width:900px}
+.cita h1{font-size:clamp(38px,6.4vw,92px)}
+.cita h1::first-letter{text-transform:uppercase}
+.que{font-weight:600;font-size:18px;color:var(--acc2)}
+.botones,.opinion div{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px}
+.cita :global(.btn){box-shadow:none}
+.cita :global(.btn:not(.ghost)){color:var(--ink)}
+.ok{margin:0;font-weight:600;color:var(--acc2)}
+.botones details{flex-basis:100%}
+.botones summary{cursor:pointer;color:var(--mutedl);text-decoration:underline;text-underline-offset:4px;margin:8px 0 12px;list-style:none}
+.opinion label{display:grid;gap:8px;font-weight:600;font-size:15px;max-width:560px;margin-top:20px}
+.opinion textarea{border-radius:12px;border:1px solid #ffffff38;background:#ffffff12;color:inherit;font:16px var(--sans);padding:12px 14px}
+.tel{margin:0;color:var(--mutedl);font-size:15px}

@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireSession, supabaseAdmin } from "@/lib/admin";
 
 /** Guarda los €/m² de referencia del valorador (un campo por municipio: p_<municipio>). */
@@ -24,6 +24,7 @@ export async function guardarPrecios(f: FormData) {
     const { error } = await supabaseAdmin().from("precios_zona").upsert(filas, { onConflict: "municipio" });
     if (error) ok = "0";
   }
+  updateTag("precios");
   revalidatePath("/panel/valorador");
   redirect(`/panel/valorador?ok=${ok}`);
 }

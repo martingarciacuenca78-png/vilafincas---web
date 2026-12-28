@@ -22,7 +22,10 @@ export default function Privacidad() {
       <p>
         Los datos que nos das en los formularios y en el asistente virtual (nombre, teléfono, email y datos de la vivienda:
         zona, tipo, metros, plazo de venta y lo que nos cuentes) los usamos solo para contactarte, valorar tu vivienda
-        y ayudarte en su venta o compra.
+        y ayudarte en su venta o compra. Si nos pides avisos de pisos, usamos tu búsqueda para enseñarte y enviarte
+        viviendas que encajen: los emails solo empiezan cuando los activas desde tu correo y puedes pararlos en cualquier
+        momento desde tu página de selección. Si reservas una cita, te escribimos para confirmarla, recordártela y pedirte
+        opinión después de la visita.
       </p>
 
       <h3>Base legal</h3>

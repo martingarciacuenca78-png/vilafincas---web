@@ -11,6 +11,7 @@ import { FavoritesLink } from "./Favorites";
 const LINKS = [
   { href: "/pisos", label: "Comprar" },
   { href: "/vender", label: "Vender" },
+  { href: "/mapa", label: "Mapa 3D" },
   { href: "/quienes-somos", label: "Quiénes somos" },
   { href: "/oficina", label: "Oficina" },
   { href: "/noticias", label: "Noticias" },

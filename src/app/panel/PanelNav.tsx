@@ -5,6 +5,7 @@ import Logo from "@/components/Logo";
 
 const TABS = [
   { href: "/panel/hoy", label: "Hoy" },
+  { href: "/panel/piloto", label: "Piloto" },
   { href: "/panel/agenda", label: "Agenda" },
   { href: "/panel/embudo", label: "Embudo" },
   { href: "/panel/contactos", label: "Contactos" },

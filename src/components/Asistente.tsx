@@ -24,7 +24,7 @@ export default function Asistente() {
   const [acepto, setAcepto] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const oculto = path?.startsWith("/panel") || path?.startsWith("/dossier");
+  const oculto = path?.startsWith("/panel") || path?.startsWith("/dossier") || path === "/mapa" || path?.startsWith("/para-ti");
 
   const abrir = useCallback(() => {
     setOpen(true);

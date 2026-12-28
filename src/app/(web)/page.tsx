@@ -3,6 +3,7 @@ import Link from "next/link";
 import NoticiaCard from "@/components/NoticiaCard";
 import PisoCard from "@/components/PisoCard";
 import Reveal from "@/components/Reveal";
+import MapaTeaser from "@/components/MapaTeaser";
 import SearchBar from "@/components/SearchBar";
 import TownGuide from "@/components/TownGuide";
 import Showcase from "@/components/Showcase";
@@ -35,7 +36,7 @@ export default async function Home() {
               <p className="vf-brow">{preferencias ? "Búsquedas frecuentes" : "Selección Vilafincas"}</p>
               <h2>{preferencias ? <>¿Qué buscas en <em>tu piso?</em></> : <>Viviendas <em>destacadas</em></>}</h2>
             </div>
-            <Link href="/pisos" className="more">Ver catálogo</Link>
+            <Link href={preferencias ? "/busco" : "/pisos"} className="more">{preferencias ? "Avísame cuando entre uno" : "Ver catálogo"}</Link>
           </Reveal>
           <div className={preferencias ? "vf-collections" : "pgrid"}>
             {preferencias ? collections.map((item, i) => (
@@ -51,6 +52,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      <MapaTeaser />
       <VenderCTA />
       <TownGuide />
       <section className="sec light news-home">
